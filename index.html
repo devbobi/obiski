@@ -26,6 +26,8 @@
   --sh-d: #8a5a00; --sh-d-bg: #fdecc4;
   --sh-p: #1b4f9c; --sh-p-bg: #dbe8fb;
   --sh-z: #a1241c; --sh-z-bg: #fbdcd9;
+  --sh-o: #256b2c; --sh-o-bg: #d9f0d8;
+  --sh-b: #6a3d9a; --sh-b-bg: #ebdff8;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -42,6 +44,8 @@
     --sh-d: #f4c566; --sh-d-bg: #3d3010;
     --sh-p: #8fb8f2; --sh-p-bg: #172b49;
     --sh-z: #f2a29b; --sh-z-bg: #4a1c18;
+    --sh-o: #93d596; --sh-o-bg: #183a1c;
+    --sh-b: #cdaef0; --sh-b-bg: #35204d;
   }
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -84,6 +88,8 @@ main { padding: 12px 16px; }
 .badge.d { color: var(--sh-d); background: var(--sh-d-bg); }
 .badge.p { color: var(--sh-p); background: var(--sh-p-bg); }
 .badge.z { color: var(--sh-z); background: var(--sh-z-bg); }
+.badge.o { color: var(--sh-o); background: var(--sh-o-bg); }
+.badge.b { color: var(--sh-b); background: var(--sh-b-bg); }
 .dots { display: flex; gap: 2px; height: 6px; }
 .dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
 .day.sel .dots i { background: var(--accent-text); }
@@ -93,12 +99,23 @@ main { padding: 12px 16px; }
 .dayhead { display: flex; align-items: center; gap: 6px; margin: 18px 0 8px; }
 .dayhead h2 { flex: 1; margin: 0; font-size: 1.1rem; }
 .dayhead button { width: 44px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-size: 1.2rem; padding: 0; }
-.shifts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-.shifts button { padding: 10px 4px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-weight: 600; font-size: .9rem; }
+.shifts { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 12px; }
+.shifts button { grid-column: span 2; padding: 10px 4px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-weight: 600; font-size: .9rem; }
 .shifts button[aria-pressed="true"].d { background: var(--sh-d-bg); color: var(--sh-d); border-color: var(--sh-d); }
 .shifts button[aria-pressed="true"].p { background: var(--sh-p-bg); color: var(--sh-p); border-color: var(--sh-p); }
+.shifts button.o, .shifts button.b { grid-column: span 3; }
 .shifts button[aria-pressed="true"].z { background: var(--sh-z-bg); color: var(--sh-z); border-color: var(--sh-z); }
+.shifts button[aria-pressed="true"].o { background: var(--sh-o-bg); color: var(--sh-o); border-color: var(--sh-o); }
+.shifts button[aria-pressed="true"].b { background: var(--sh-b-bg); color: var(--sh-b); border-color: var(--sh-b); }
 .summary { color: var(--muted); font-size: .9rem; margin: 0 0 10px; }
+.orderbar { display: flex; gap: 8px; margin-bottom: 10px; }
+.orderbar button { flex: 1; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-weight: 600; font-size: .9rem; }
+.orderbar button.finish { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.orow { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; }
+.orow .pos { flex: none; width: 1.6rem; font-weight: 700; color: var(--accent); }
+.orow .main > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.orow button { flex: none; width: 48px; height: 48px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: 1.2rem; padding: 0; }
+.orow button:disabled { opacity: .3; }
 
 /* obiski */
 .visit { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
@@ -166,8 +183,7 @@ textarea { min-height: 70px; resize: vertical; }
     <label for="obisk">Vrsta obiska</label>
     <input id="obisk" placeholder="npr. oskrba rane, kontrola tlaka" list="vrste">
     <datalist id="vrste"></datalist>
-    <label for="diagnoza">Diagnoza</label>
-    <input id="diagnoza">
+    <div id="diagnozaPolje"><label for="diagnoza">Diagnoza</label><input id="diagnoza"></div>
     <label for="zdravnik">Zdravnik</label>
     <input id="zdravnik" list="zdravniki" autocapitalize="words">
     <datalist id="zdravniki"></datalist>
@@ -218,13 +234,14 @@ textarea { min-height: 70px; resize: vertical; }
 const K_VISITS = "obiski-v1", K_SHIFTS = "obiski-izmene", K_SET = "obiski-nastavitve";
 const MONTHS = ["januar","februar","marec","april","maj","junij","julij","avgust","september","oktober","november","december"];
 const WEEKDAYS = ["nedelja","ponedeljek","torek","sreda","četrtek","petek","sobota"];
-const SHIFTS = { d: "Dopoldne", p: "Popoldne", z: "Dežurna" };
-const SHIFT_BADGE = { d: "D", p: "P", z: "Ž" };
+const SHIFTS = { d: "Dopoldne", p: "Popoldne", z: "Dežurna", o: "Dopust", b: "Bolniška" };
+const SHIFT_BADGE = { d: "D", p: "P", z: "Ž", o: "DO", b: "BO" };
 
 let visits = [], shifts = {}, settings = { nav: "google", big: false };
 let sel, mon;           // izbran dan (yyyy-mm-dd), prikazani mesec {y, m}
 let query = "";
 let editingId = null;
+let ordering = false;
 
 function read(key, fallback) {
   try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; }
@@ -254,6 +271,8 @@ function dayLabel(s) {
   if (diff === -1) return "Včeraj, " + base;
   return cap;
 }
+function sortDay(a, b) { return (a.vrstniRed ?? Infinity) - (b.vrstniRed ?? Infinity) || sortVisits(a, b); }
+const visitsOn = day => visits.filter(v => v.datum === day).sort(sortDay);
 function sortVisits(a, b) { return (a.datum + (a.ura || "99:99")).localeCompare(b.datum + (b.ura || "99:99")); }
 
 function visitHtml(v) {
@@ -273,6 +292,22 @@ function visitHtml(v) {
     '<a class="nav" href="' + esc(mapsUrl(v)) + '"><span>➤</span><span class="addr">' + esc(addrOf(v)) + "</span></a>" +
     (v.telefon ? '<a class="tel" href="tel:' + esc(v.telefon.replace(/[^\d+]/g, "")) + '">☎</a>' : "") +
     "</div></div>";
+}
+
+function orderHtml(list) {
+  return '<div class="orderbar"><button data-order-reset="1">Razvrsti po uri</button>' +
+    '<button class="finish" data-order="0">Končano</button></div>' +
+    list.map((v, i) => '<div class="orow"><span class="pos">' + (i + 1) + '.</span><div class="main">' +
+      '<div class="who">' + esc(v.oseba) + '</div><div class="meta">' + (v.ura ? esc(v.ura) + " · " : "") + esc(addrOf(v)) + "</div></div>" +
+      '<button data-move="-1" data-id="' + v.id + '" aria-label="Premakni gor: ' + esc(v.oseba) + '"' + (i === 0 ? " disabled" : "") + ">↑</button>" +
+      '<button data-move="1" data-id="' + v.id + '" aria-label="Premakni dol: ' + esc(v.oseba) + '"' + (i === list.length - 1 ? " disabled" : "") + ">↓</button></div>").join("");
+}
+
+function moveVisit(id, step) {
+  const list = visitsOn(sel);
+  const i = list.findIndex(v => v.id === id);
+  [list[i], list[i + step]] = [list[i + step], list[i]];
+  list.forEach((v, n) => { v.vrstniRed = n; });
 }
 
 function calendarHtml() {
@@ -304,7 +339,7 @@ function calendarHtml() {
 }
 
 function dayHtml() {
-  const list = visits.filter(v => v.datum === sel).sort(sortVisits);
+  const list = visitsOn(sel);
   const sh = shifts[sel];
   const done = list.filter(v => v.opravljeno).length;
   return '<div class="dayhead">' +
@@ -314,7 +349,9 @@ function dayHtml() {
     '<div class="shifts" role="group" aria-label="Izmena">' +
     Object.keys(SHIFTS).map(k => '<button class="' + k + '" data-shift="' + k + '" aria-pressed="' + (sh === k) + '">' + SHIFTS[k] + "</button>").join("") +
     "</div>" +
-    (list.length ? '<p class="summary">Obiskov: ' + list.length + " · opravljenih: " + done + "</p>" + list.map(visitHtml).join("")
+    (list.length ? '<p class="summary">Obiskov: ' + list.length + " · opravljenih: " + done + "</p>" +
+        (ordering ? orderHtml(list)
+          : (list.length > 1 ? '<div class="orderbar"><button data-order="1">Spremeni vrstni red</button></div>' : "") + list.map(visitHtml).join(""))
       : '<p class="empty">Ta dan ni vnesenih obiskov.</p>');
 }
 
@@ -349,12 +386,14 @@ function openForm(id) {
   $("formTitle").textContent = v ? "Uredi obisk" : "Nov obisk";
   for (const f of FIELDS) $(f).value = v ? (v[f] || "") : "";
   if (!v) { $("datum").value = sel; $("kraj").value = read("obiski-zadnji-kraj", "Kamnik"); }
+  $("diagnozaPolje").hidden = !(v && v.diagnoza);   // samo za starejse vnose, ki jo ze imajo
   $("del").hidden = !v;
   $("bg").classList.add("open");
 }
 const closeForm = () => $("bg").classList.remove("open");
 
 function setDay(s) {
+  ordering = false;
   sel = s;
   const d = parse(s);
   mon = { y: d.getFullYear(), m: d.getMonth() };
@@ -367,7 +406,11 @@ $("form").addEventListener("submit", e => {
   e.preventDefault();
   const data = {};
   for (const f of FIELDS) data[f] = $(f).value.trim();
-  if (editingId) Object.assign(visits.find(x => x.id === editingId), data);
+  if (editingId) {
+    const v = visits.find(x => x.id === editingId);
+    if (v.datum !== data.datum) delete v.vrstniRed;
+    Object.assign(v, data);
+  }
   else visits.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), opravljeno: false, ...data });
   write("obiski-zadnji-kraj", data.kraj);
   write(K_VISITS, visits);
@@ -394,6 +437,14 @@ $("main").addEventListener("click", e => {
   if (t.closest("[data-today]")) { setDay(iso(new Date())); render(); return; }
   if ((el = t.closest("[data-step]"))) {
     const d = parse(sel); d.setDate(d.getDate() + Number(el.dataset.step)); setDay(iso(d)); render(); return;
+  }
+  if ((el = t.closest("[data-order]"))) { ordering = el.dataset.order === "1"; render(); return; }
+  if (t.closest("[data-order-reset]")) {
+    visitsOn(sel).forEach(v => { delete v.vrstniRed; });
+    write(K_VISITS, visits); render(); return;
+  }
+  if ((el = t.closest("[data-move]"))) {
+    moveVisit(el.dataset.id, Number(el.dataset.move)); write(K_VISITS, visits); render(); return;
   }
   if ((el = t.closest("[data-shift]"))) {
     const k = el.dataset.shift;
