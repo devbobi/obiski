@@ -7,27 +7,33 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Obiski">
-<meta name="theme-color" content="#1f7a6d">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f6f5">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101615">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Obiski</title>
 <style>
 :root {
+  color-scheme: light dark;
   --bg: #f3f6f5;
   --card: #ffffff;
   --text: #16211f;
-  --muted: #5d6d69;
-  --line: #dbe4e1;
+  --muted: #566661;
+  --line: #e1e8e6;
+  --field: #87968f;
   --accent: #1f7a6d;
   --accent-text: #ffffff;
-  --accent-soft: #dcefeb;
-  --done: #8aa09a;
+  --accent-soft: #e4f1ee;
+  --accent-ink: #17655a;
+  --done: #64746f;
   --danger: #b3261e;
+  --lift: 0 1px 2px rgba(0,0,0,.05);
   --sh-d: #8a5a00; --sh-d-bg: #fdecc4;
   --sh-p: #1b4f9c; --sh-p-bg: #dbe8fb;
   --sh-z: #a1241c; --sh-z-bg: #fbdcd9;
   --sh-o: #256b2c; --sh-o-bg: #d9f0d8;
   --sh-b: #6a3d9a; --sh-b-bg: #ebdff8;
+  --ease: cubic-bezier(.22, 1, .36, 1);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -36,11 +42,14 @@
     --text: #e8f0ee;
     --muted: #9fb2ad;
     --line: #2a3835;
+    --field: #63756f;
     --accent: #3fb3a2;
     --accent-text: #08201c;
     --accent-soft: #1d3a36;
-    --done: #6b807a;
+    --accent-ink: #7fd3c6;
+    --done: #8a9d97;
     --danger: #f2877f;
+    --lift: none;
     --sh-d: #f4c566; --sh-d-bg: #3d3010;
     --sh-p: #8fb8f2; --sh-p-bg: #172b49;
     --sh-z: #f2a29b; --sh-z-bg: #4a1c18;
@@ -49,7 +58,7 @@
   }
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html { font-size: 17px; }
+html { font-size: 17px; -webkit-text-size-adjust: 100%; }
 html.big { font-size: 21px; }
 html, body { margin: 0; }
 body {
@@ -57,121 +66,147 @@ body {
   font: 1rem/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   padding-bottom: calc(100px + env(safe-area-inset-bottom));
 }
-button { font: inherit; color: inherit; }
+button, a { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+button { font: inherit; color: inherit; transition: background-color .15s var(--ease), transform .15s var(--ease); }
+button:active, a.nav:active, a.tel:active { transform: scale(.97); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.ic { display: block; flex: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 header {
   position: sticky; top: 0; z-index: 5; background: var(--bg);
-  padding: calc(10px + env(safe-area-inset-top)) 16px 10px; border-bottom: 1px solid var(--line);
+  padding: calc(8px + env(safe-area-inset-top)) 16px 8px; border-bottom: 1px solid var(--line);
 }
-.top { display: flex; align-items: center; gap: 10px; }
-.top h1 { margin: 0; font-size: 1.4rem; flex: none; }
+.top { display: flex; align-items: center; gap: 12px; }
+.top h1 { margin: 0; font-size: 1.3rem; font-weight: 600; flex: none; }
 .top input { flex: 1; min-width: 0; padding: 10px 12px; }
-.gear { flex: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-size: 1.2rem; padding: 0; }
+.gear, .calhead button, .dayhead button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); padding: 0; }
 main { padding: 12px 16px; }
 
 /* koledar */
-.cal { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px; }
-.calhead { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
-.calhead .title { flex: 1; text-align: center; font-weight: 700; font-size: 1.05rem; }
-.calhead button { width: 44px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: 1.2rem; padding: 0; }
-.calhead button.today { width: auto; padding: 0 12px; font-size: .85rem; font-weight: 600; }
-.grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
-.wd { text-align: center; font-size: .75rem; color: var(--muted); padding: 4px 0; font-weight: 600; }
+.cal { background: var(--card); border-radius: 16px; padding: 8px; box-shadow: var(--lift); }
+.calhead { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
+.calhead .title { flex: 1; padding-left: 8px; font-weight: 600; font-size: 1.1rem; }
+.calhead button.today { width: auto; padding: 0 12px; font-size: .9rem; font-weight: 600; color: var(--accent-ink); }
+.grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.wd { text-align: center; font-size: .75rem; color: var(--muted); padding: 4px 0; }
 .day {
-  position: relative; height: 2.9rem; border-radius: 10px; border: 1px solid transparent;
-  background: transparent; padding: 3px 0 0; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  position: relative; height: 3.1rem; border-radius: 8px; border: 0; line-height: 1.1;
+  background: transparent; padding: 4px 0 0; display: flex; flex-direction: column; align-items: center; gap: 2px;
 }
 .day.sel { background: var(--accent); color: var(--accent-text); }
-.day.today:not(.sel) { border-color: var(--accent); }
+.day.today:not(.sel) { background: var(--accent-soft); color: var(--accent-ink); }
 .day.blank { visibility: hidden; }
-.day .n { font-weight: 600; font-size: .95rem; }
-.badge { font-size: .62rem; font-weight: 800; border-radius: 4px; padding: 0 4px; line-height: 1.3; }
+.day .n { font-weight: 500; font-size: .95rem; font-variant-numeric: tabular-nums; }
+.day.sel .n, .day.today .n { font-weight: 600; }
+.badge { font-size: .65rem; font-weight: 600; border-radius: 4px; padding: 0 4px; line-height: 1.3; }
 .badge.d { color: var(--sh-d); background: var(--sh-d-bg); }
 .badge.p { color: var(--sh-p); background: var(--sh-p-bg); }
 .badge.z { color: var(--sh-z); background: var(--sh-z-bg); }
 .badge.o { color: var(--sh-o); background: var(--sh-o-bg); }
 .badge.b { color: var(--sh-b); background: var(--sh-b-bg); }
-.dots { display: flex; gap: 2px; height: 6px; }
+.dots { display: flex; gap: 2px; height: 5px; }
 .dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
 .day.sel .dots i { background: var(--accent-text); }
 .dots i.all { opacity: .4; }
 
 /* izbran dan */
-.dayhead { display: flex; align-items: center; gap: 6px; margin: 18px 0 8px; }
-.dayhead h2 { flex: 1; margin: 0; font-size: 1.1rem; }
-.dayhead button { width: 44px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-size: 1.2rem; padding: 0; }
-.shifts { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 12px; }
-.shifts button { grid-column: span 2; padding: 10px 4px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-weight: 600; font-size: .9rem; }
-.shifts button[aria-pressed="true"].d { background: var(--sh-d-bg); color: var(--sh-d); border-color: var(--sh-d); }
-.shifts button[aria-pressed="true"].p { background: var(--sh-p-bg); color: var(--sh-p); border-color: var(--sh-p); }
+.dayhead { display: flex; align-items: center; gap: 4px; margin: 20px 0 8px; }
+.dayhead h2 { flex: 1; margin: 0; font-size: 1.2rem; font-weight: 600; text-align: center; text-wrap: balance; }
+.shifts { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 20px; }
+.shifts button { grid-column: span 2; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 4px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-weight: 500; font-size: .9rem; }
 .shifts button.o, .shifts button.b { grid-column: span 3; }
-.shifts button[aria-pressed="true"].z { background: var(--sh-z-bg); color: var(--sh-z); border-color: var(--sh-z); }
-.shifts button[aria-pressed="true"].o { background: var(--sh-o-bg); color: var(--sh-o); border-color: var(--sh-o); }
-.shifts button[aria-pressed="true"].b { background: var(--sh-b-bg); color: var(--sh-b); border-color: var(--sh-b); }
-.summary { color: var(--muted); font-size: .9rem; margin: 0 0 10px; }
-.orderbar { display: flex; gap: 8px; margin-bottom: 10px; }
-.orderbar button { flex: 1; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-weight: 600; font-size: .9rem; }
-.orderbar button.finish { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
-.orow { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; }
-.orow .pos { flex: none; width: 1.6rem; font-weight: 700; color: var(--accent); }
+.shifts button[aria-pressed="true"] { font-weight: 600; border-color: currentColor; }
+.shifts button[aria-pressed="true"] .badge { background: var(--card); }
+.shifts button[aria-pressed="true"].d { background: var(--sh-d-bg); color: var(--sh-d); }
+.shifts button[aria-pressed="true"].p { background: var(--sh-p-bg); color: var(--sh-p); }
+.shifts button[aria-pressed="true"].z { background: var(--sh-z-bg); color: var(--sh-z); }
+.shifts button[aria-pressed="true"].o { background: var(--sh-o-bg); color: var(--sh-o); }
+.shifts button[aria-pressed="true"].b { background: var(--sh-b-bg); color: var(--sh-b); }
+.summary { color: var(--muted); font-size: .9rem; margin: 0 0 8px; font-variant-numeric: tabular-nums; }
+.orderbar { display: flex; gap: 8px; margin-bottom: 12px; }
+.orderbar button { flex: 1; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-weight: 500; font-size: .9rem; }
+.orderbar button.finish { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+.orow { display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: 14px; box-shadow: var(--lift); padding: 8px 8px 8px 12px; margin-bottom: 8px; }
+.orow .pos { flex: none; width: 1.6rem; font-weight: 600; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
 .orow .main > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.orow button { flex: none; width: 48px; height: 48px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: 1.2rem; padding: 0; }
+.orow button { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 10px; border: 0; background: var(--accent-soft); color: var(--accent-ink); padding: 0; }
 .orow button:disabled { opacity: .3; }
 
 /* obiski */
-.visit { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
-.visit.done .who, .visit.done .what { color: var(--done); text-decoration: line-through; }
-.row1 { display: flex; align-items: flex-start; gap: 12px; }
-.check { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--accent); background: transparent; color: var(--accent-text); font-size: 1.1rem; line-height: 1; padding: 0; }
-.visit.done .check { background: var(--accent); }
-.main { flex: 1; min-width: 0; }
-.time { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
-.who { font-weight: 700; font-size: 1.08rem; }
-.what { color: var(--text); font-size: .95rem; }
-.meta { color: var(--muted); font-size: .88rem; margin-top: 2px; }
-.note { color: var(--muted); font-size: .92rem; margin-top: 4px; white-space: pre-wrap; }
-.edit { flex: none; border: 0; background: none; color: var(--muted); font-size: .9rem; padding: 6px 2px; }
-.links { display: flex; gap: 8px; margin-top: 10px; }
-a.nav, a.tel { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 10px; text-decoration: none; font-weight: 600; }
-a.nav { flex: 1; min-width: 0; background: var(--accent); color: var(--accent-text); }
-a.nav .addr { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-a.tel { background: var(--accent-soft); color: var(--accent); }
+.visit { background: var(--card); border-radius: 16px; box-shadow: var(--lift); padding: 12px; margin-bottom: 12px; }
+.visit.done .who, .visit.done .what { color: var(--done); text-decoration: line-through; text-decoration-thickness: 1px; }
+.visit.done .who { font-weight: 500; }
+.visit.done .time { color: var(--done); }
+.row1 { display: flex; align-items: flex-start; gap: 8px; }
+.check { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -6px 0 -6px -4px; border: 0; background: none; color: var(--accent-text); padding: 0; }
+.check .ring { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--accent); }
+.visit.done .ring { background: var(--accent); }
+.main { flex: 1; min-width: 0; padding-top: 3px; overflow-wrap: anywhere; }
+.time { font-weight: 600; font-size: 1.08rem; color: var(--accent-ink); font-variant-numeric: tabular-nums; margin-right: 4px; }
+.who { font-weight: 600; font-size: 1.08rem; }
+.what { font-size: .95rem; }
+.meta, .note { color: var(--muted); font-size: .9rem; margin-top: 4px; }
+.note { white-space: pre-wrap; }
+.edit { flex: none; min-width: 44px; min-height: 44px; margin: -6px -4px -6px 0; border: 0; background: none; color: var(--muted); font-size: .9rem; padding: 0 4px; }
+.links { display: flex; gap: 8px; margin-top: 12px; }
+a.nav, a.tel { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 14px; border-radius: 10px; text-decoration: none; font-weight: 500; background: var(--accent-soft); color: var(--accent-ink); }
+a.nav { flex: 1; min-width: 0; }
+a.nav .addr { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.visit.next a.nav { background: var(--accent); color: var(--accent-text); font-weight: 600; }
 .empty { text-align: center; color: var(--muted); margin: 28px 0; }
-.sdate { display: block; width: 100%; text-align: left; border: 0; background: none; margin: 18px 0 8px; padding: 4px 0; font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); font-weight: 700; }
+.sdate { display: block; width: 100%; min-height: 44px; text-align: left; border: 0; background: none; margin: 12px 0 0; padding: 0; font-size: .95rem; color: var(--accent-ink); font-weight: 600; }
 .fab {
   position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 6;
-  background: var(--accent); color: var(--accent-text); border: 0; border-radius: 28px;
-  padding: 16px 22px; font-weight: 700; box-shadow: 0 4px 14px rgba(0,0,0,.25);
+  display: flex; align-items: center; gap: 8px; min-height: 56px;
+  background: var(--accent); color: var(--accent-text); border: 0; border-radius: 16px;
+  padding: 0 20px 0 16px; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,.18);
 }
 
 /* listi */
 .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 10; display: none; }
 .sheet-bg.open { display: block; }
-.sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 94%; overflow-y: auto; background: var(--bg); border-radius: 20px 20px 0 0; padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); }
-.sheet h3 { margin: 0 0 8px; font-size: 1.25rem; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 94%; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); border-radius: 20px 20px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); }
+.sheet-bg.open .sheet { animation: sheet .3s var(--ease); }
+@keyframes sheet { from { transform: translateY(12px); opacity: 0; } }
+.sheet h3 { margin: 0 0 4px; font-size: 1.25rem; font-weight: 600; }
 label { display: block; font-size: .85rem; color: var(--muted); margin: 12px 0 4px; }
-input, textarea, select { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
-textarea { min-height: 70px; resize: vertical; }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.addr2 { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
-.actions { display: flex; gap: 10px; margin-top: 18px; }
-.actions button { flex: 1; padding: 14px; border-radius: 12px; font-weight: 700; border: 1px solid var(--line); background: var(--card); }
-.actions .save { background: var(--accent); color: var(--accent-text); border-color: var(--accent); flex: 2; }
+input, textarea, select { width: 100%; font: inherit; font-size: max(16px, 1rem); color: var(--text); background: var(--card); border: 1px solid var(--field); border-radius: 10px; padding: 12px; }
+input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+::placeholder { color: var(--muted); opacity: 1; }
+textarea { min-height: 72px; resize: vertical; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.addr2 { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+.two > div, .addr2 > div { min-width: 0; }
+.actions { display: flex; gap: 8px; margin-top: 20px; }
+.actions button { flex: 1; min-height: 52px; padding: 12px 8px; border-radius: 10px; font-weight: 500; border: 1px solid var(--line); background: var(--card); }
+.actions .save { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; flex: 2; }
 .actions .del { color: var(--danger); }
-.setbtns { display: grid; gap: 10px; margin-top: 12px; }
-.setbtns button { padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-weight: 600; }
-.hint { color: var(--muted); font-size: .85rem; margin-top: 14px; }
+.setbtns { display: grid; gap: 8px; margin-top: 20px; }
+.setbtns button { min-height: 52px; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-weight: 500; }
+.hint { color: var(--muted); font-size: .85rem; margin-top: 16px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-nastavitve" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-levo" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-desno" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-gor" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></symbol>
+  <symbol id="i-dol" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-kljukica" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-pot" viewBox="0 0 24 24"><path d="m3 11 19-9-9 19-2-8-8-2z"/></symbol>
+  <symbol id="i-telefon" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+</svg>
 <header>
   <div class="top">
     <h1>Obiski</h1>
     <input id="iskanje" type="search" placeholder="Išči osebo, naslov…" enterkeyhint="search">
-    <button class="gear" id="gear" aria-label="Nastavitve">&#9881;</button>
+    <button class="gear" id="gear" aria-label="Nastavitve"><svg class="ic" aria-hidden="true"><use href="#i-nastavitve"/></svg></button>
   </div>
 </header>
 <main id="main"></main>
-<button class="fab" id="add">+ Nov obisk</button>
+<button class="fab" id="add"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Nov obisk</button>
 
 <div class="sheet-bg" id="bg">
   <form class="sheet" id="form" autocomplete="off">
@@ -254,6 +289,7 @@ const iso = d => d.getFullYear() + "-" + z2(d.getMonth() + 1) + "-" + z2(d.getDa
 const parse = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = id => document.getElementById(id);
+const icon = name => '<svg class="ic" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
 
 function addrOf(v) { return (v.ulica + " " + (v.hisna || "")).trim() + ", " + v.kraj; }
 function mapsUrl(v) {
@@ -275,10 +311,10 @@ function sortDay(a, b) { return (a.vrstniRed ?? Infinity) - (b.vrstniRed ?? Infi
 const visitsOn = day => visits.filter(v => v.datum === day).sort(sortDay);
 function sortVisits(a, b) { return (a.datum + (a.ura || "99:99")).localeCompare(b.datum + (b.ura || "99:99")); }
 
-function visitHtml(v) {
-  return '<div class="visit' + (v.opravljeno ? " done" : "") + '">' +
+function visitHtml(v, isNext) {
+  return '<div class="visit' + (v.opravljeno ? " done" : "") + (isNext ? " next" : "") + '">' +
     '<div class="row1">' +
-    '<button class="check" data-done="' + v.id + '" aria-label="Opravljeno">' + (v.opravljeno ? "✓" : "") + "</button>" +
+    '<button class="check" data-done="' + v.id + '" aria-label="Opravljeno" aria-pressed="' + !!v.opravljeno + '"><span class="ring">' + (v.opravljeno ? icon("kljukica") : "") + "</span></button>" +
     '<div class="main">' +
     (v.ura ? '<span class="time">' + esc(v.ura) + "</span> " : "") +
     '<span class="who">' + esc(v.oseba) + "</span>" +
@@ -289,8 +325,8 @@ function visitHtml(v) {
     '<button class="edit" data-edit="' + v.id + '">Uredi</button>' +
     "</div>" +
     '<div class="links">' +
-    '<a class="nav" href="' + esc(mapsUrl(v)) + '"><span>➤</span><span class="addr">' + esc(addrOf(v)) + "</span></a>" +
-    (v.telefon ? '<a class="tel" href="tel:' + esc(v.telefon.replace(/[^\d+]/g, "")) + '">☎</a>' : "") +
+    '<a class="nav" href="' + esc(mapsUrl(v)) + '">' + icon("pot") + '<span class="addr">' + esc(addrOf(v)) + "</span></a>" +
+    (v.telefon ? '<a class="tel" href="tel:' + esc(v.telefon.replace(/[^\d+]/g, "")) + '" aria-label="Pokliči: ' + esc(v.oseba) + '">' + icon("telefon") + "</a>" : "") +
     "</div></div>";
 }
 
@@ -299,8 +335,8 @@ function orderHtml(list) {
     '<button class="finish" data-order="0">Končano</button></div>' +
     list.map((v, i) => '<div class="orow"><span class="pos">' + (i + 1) + '.</span><div class="main">' +
       '<div class="who">' + esc(v.oseba) + '</div><div class="meta">' + (v.ura ? esc(v.ura) + " · " : "") + esc(addrOf(v)) + "</div></div>" +
-      '<button data-move="-1" data-id="' + v.id + '" aria-label="Premakni gor: ' + esc(v.oseba) + '"' + (i === 0 ? " disabled" : "") + ">↑</button>" +
-      '<button data-move="1" data-id="' + v.id + '" aria-label="Premakni dol: ' + esc(v.oseba) + '"' + (i === list.length - 1 ? " disabled" : "") + ">↓</button></div>").join("");
+      '<button data-move="-1" data-id="' + v.id + '" aria-label="Premakni gor: ' + esc(v.oseba) + '"' + (i === 0 ? " disabled" : "") + ">" + icon("gor") + "</button>" +
+      '<button data-move="1" data-id="' + v.id + '" aria-label="Premakni dol: ' + esc(v.oseba) + '"' + (i === list.length - 1 ? " disabled" : "") + ">" + icon("dol") + "</button></div>").join("");
 }
 
 function moveVisit(id, step) {
@@ -331,10 +367,10 @@ function calendarHtml() {
       '<span class="dots">' + dots + "</span></button>";
   }
   return '<section class="cal"><div class="calhead">' +
-    '<button data-mon="-1" aria-label="Prejšnji mesec">‹</button>' +
+    '<button data-mon="-1" aria-label="Prejšnji mesec">' + icon("levo") + "</button>" +
     '<div class="title">' + MONTHS[m].charAt(0).toUpperCase() + MONTHS[m].slice(1) + " " + y + "</div>" +
     '<button class="today" data-today="1">Danes</button>' +
-    '<button data-mon="1" aria-label="Naslednji mesec">›</button>' +
+    '<button data-mon="1" aria-label="Naslednji mesec">' + icon("desno") + "</button>" +
     '</div><div class="grid">' + cells + "</div></section>";
 }
 
@@ -342,16 +378,17 @@ function dayHtml() {
   const list = visitsOn(sel);
   const sh = shifts[sel];
   const done = list.filter(v => v.opravljeno).length;
+  const next = list.find(v => !v.opravljeno);
   return '<div class="dayhead">' +
-    '<button data-step="-1" aria-label="Prejšnji dan">‹</button>' +
+    '<button data-step="-1" aria-label="Prejšnji dan">' + icon("levo") + "</button>" +
     "<h2>" + esc(dayLabel(sel)) + "</h2>" +
-    '<button data-step="1" aria-label="Naslednji dan">›</button></div>' +
+    '<button data-step="1" aria-label="Naslednji dan">' + icon("desno") + "</button></div>" +
     '<div class="shifts" role="group" aria-label="Izmena">' +
-    Object.keys(SHIFTS).map(k => '<button class="' + k + '" data-shift="' + k + '" aria-pressed="' + (sh === k) + '">' + SHIFTS[k] + "</button>").join("") +
+    Object.keys(SHIFTS).map(k => '<button class="' + k + '" data-shift="' + k + '" aria-pressed="' + (sh === k) + '"><span class="badge ' + k + '" aria-hidden="true">' + SHIFT_BADGE[k] + "</span>" + SHIFTS[k] + "</button>").join("") +
     "</div>" +
     (list.length ? '<p class="summary">Obiskov: ' + list.length + " · opravljenih: " + done + "</p>" +
         (ordering ? orderHtml(list)
-          : (list.length > 1 ? '<div class="orderbar"><button data-order="1">Spremeni vrstni red</button></div>' : "") + list.map(visitHtml).join(""))
+          : (list.length > 1 ? '<div class="orderbar"><button data-order="1">Spremeni vrstni red</button></div>' : "") + list.map(v => visitHtml(v, v === next)).join(""))
       : '<p class="empty">Ta dan ni vnesenih obiskov.</p>');
 }
 
