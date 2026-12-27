@@ -29,8 +29,8 @@
   --danger: #b3261e;
   --lift: 0 1px 2px rgba(0,0,0,.05);
   --sh-d: #8a5a00; --sh-d-bg: #fdecc4;
-  --sh-p: #1b4f9c; --sh-p-bg: #dbe8fb;
-  --sh-z: #a1241c; --sh-z-bg: #fbdcd9;
+  --sh-c: #1b4f9c; --sh-c-bg: #dbe8fb;
+  --sh-s: #0f5f6b; --sh-s-bg: #d2edf1;
   --sh-o: #256b2c; --sh-o-bg: #d9f0d8;
   --sh-b: #6a3d9a; --sh-b-bg: #ebdff8;
   --ease: cubic-bezier(.22, 1, .36, 1);
@@ -51,8 +51,8 @@
     --danger: #f2877f;
     --lift: none;
     --sh-d: #f4c566; --sh-d-bg: #3d3010;
-    --sh-p: #8fb8f2; --sh-p-bg: #172b49;
-    --sh-z: #f2a29b; --sh-z-bg: #4a1c18;
+    --sh-c: #8fb8f2; --sh-c-bg: #172b49;
+    --sh-s: #86d3df; --sh-s-bg: #11373e;
     --sh-o: #93d596; --sh-o-bg: #183a1c;
     --sh-b: #cdaef0; --sh-b-bg: #35204d;
   }
@@ -99,32 +99,41 @@ main { padding: 12px 16px; }
 .day.sel .n, .day.today .n { font-weight: 600; }
 .badge { font-size: .65rem; font-weight: 600; border-radius: 4px; padding: 0 4px; line-height: 1.3; }
 .badge.d { color: var(--sh-d); background: var(--sh-d-bg); }
-.badge.p { color: var(--sh-p); background: var(--sh-p-bg); }
-.badge.z { color: var(--sh-z); background: var(--sh-z-bg); }
+.badge.c { color: var(--sh-c); background: var(--sh-c-bg); }
+.badge.s { color: var(--sh-s); background: var(--sh-s-bg); }
+.badge.p, .badge.z { color: var(--text); background: var(--line); }
 .badge.o { color: var(--sh-o); background: var(--sh-o-bg); }
 .badge.b { color: var(--sh-b); background: var(--sh-b-bg); }
+.calhandle { display: grid; place-items: center; width: 100%; height: 44px; margin-bottom: -8px; border: 0; background: none; color: var(--muted); padding: 0; touch-action: none; }
 .dots { display: flex; gap: 2px; height: 5px; }
 .dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
 .day.sel .dots i { background: var(--accent-text); }
 .dots i.all { opacity: .4; }
 
 /* izbran dan */
-.dayhead { display: flex; align-items: center; gap: 4px; margin: 20px 0 8px; }
+.dayhead { display: flex; align-items: center; gap: 4px; margin: 12px 0 8px; }
 .dayhead h2 { flex: 1; margin: 0; font-size: 1.2rem; font-weight: 600; text-align: center; text-wrap: balance; }
-.shifts { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 20px; }
-.shifts button { grid-column: span 2; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 4px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-weight: 500; font-size: .9rem; }
-.shifts button.o, .shifts button.b { grid-column: span 3; }
-.shifts button[aria-pressed="true"] { font-weight: 600; border-color: currentColor; }
-.shifts button[aria-pressed="true"] .badge { background: var(--card); }
-.shifts button[aria-pressed="true"].d { background: var(--sh-d-bg); color: var(--sh-d); }
-.shifts button[aria-pressed="true"].p { background: var(--sh-p-bg); color: var(--sh-p); }
-.shifts button[aria-pressed="true"].z { background: var(--sh-z-bg); color: var(--sh-z); }
-.shifts button[aria-pressed="true"].o { background: var(--sh-o-bg); color: var(--sh-o); }
-.shifts button[aria-pressed="true"].b { background: var(--sh-b-bg); color: var(--sh-b); }
+.shift { min-height: 48px; margin-bottom: 12px; padding: 8px 12px; font-weight: 600; }
+.shift.d { background: var(--sh-d-bg); color: var(--sh-d); }
+.shift.c { background: var(--sh-c-bg); color: var(--sh-c); }
+.shift.o { background: var(--sh-o-bg); color: var(--sh-o); }
+.shift.b { background: var(--sh-b-bg); color: var(--sh-b); }
+.shift.s { background: var(--sh-s-bg); color: var(--sh-s); }
+.shift.p, .shift.z { background: var(--line); }
+.shift option { background: var(--card); color: var(--text); }
 .summary { color: var(--muted); font-size: .9rem; margin: 0 0 8px; font-variant-numeric: tabular-nums; }
 .orderbar { display: flex; gap: 8px; margin-bottom: 12px; }
 .orderbar button { flex: 1; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-weight: 500; font-size: .9rem; }
 .orderbar button.finish { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+.sortbar { display: flex; gap: 8px; }
+.sortbar select { flex: 1; min-width: 0; }
+.sortbar select, .sortbar button { min-height: 48px; padding: 8px 12px; border-radius: 10px; }
+.sortbar button { flex: 1; border: 1px solid var(--line); background: var(--card); font-weight: 500; font-size: .9rem; }
+.orderhint { color: var(--muted); font-size: .85rem; margin: 8px 0 12px; }
+[data-card] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+[data-card] a { -webkit-touch-callout: none; -webkit-user-drag: none; }
+.dragging [data-card] { transition: transform .18s var(--ease); }
+.dragging [data-card].lifted { position: relative; z-index: 4; transition: none; box-shadow: 0 8px 24px rgba(0,0,0,.28); outline: 2px solid var(--accent); }
 .orow { display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: 14px; box-shadow: var(--lift); padding: 8px 8px 8px 12px; margin-bottom: 8px; }
 .orow .pos { flex: none; width: 1.6rem; font-weight: 600; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
 .orow .main > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -143,6 +152,7 @@ main { padding: 12px 16px; }
 .main { flex: 1; min-width: 0; padding-top: 3px; overflow-wrap: anywhere; }
 .time { font-weight: 600; font-size: 1.08rem; color: var(--accent-ink); font-variant-numeric: tabular-nums; margin-right: 4px; }
 .who { font-weight: 600; font-size: 1.08rem; }
+.who.none { font-weight: 500; color: var(--muted); }
 .what { font-size: .95rem; }
 .meta, .note { color: var(--muted); font-size: .9rem; margin-top: 4px; }
 .note { white-space: pre-wrap; }
@@ -191,6 +201,8 @@ textarea { min-height: 72px; resize: vertical; }
   <symbol id="i-nastavitve" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-levo" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
   <symbol id="i-desno" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-razpri" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-zlozi" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
   <symbol id="i-gor" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></symbol>
   <symbol id="i-dol" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
@@ -212,26 +224,25 @@ textarea { min-height: 72px; resize: vertical; }
   <form class="sheet" id="form" autocomplete="off">
     <h3 id="formTitle">Nov obisk</h3>
     <label for="oseba">Oseba</label>
-    <input id="oseba" required autocapitalize="words">
+    <input id="oseba" autocapitalize="words">
     <label for="telefon">Telefon</label>
     <input id="telefon" type="tel" inputmode="tel">
     <label for="obisk">Vrsta obiska</label>
-    <input id="obisk" placeholder="npr. oskrba rane, kontrola tlaka" list="vrste">
-    <datalist id="vrste"></datalist>
+    <select id="obisk"></select>
     <div id="diagnozaPolje"><label for="diagnoza">Diagnoza</label><input id="diagnoza"></div>
     <label for="zdravnik">Zdravnik</label>
     <input id="zdravnik" list="zdravniki" autocapitalize="words">
     <datalist id="zdravniki"></datalist>
     <div class="addr2">
-      <div><label for="ulica">Ulica</label><input id="ulica" required autocapitalize="words"></div>
+      <div><label for="ulica">Ulica</label><input id="ulica" autocapitalize="words"></div>
       <div><label for="hisna">Hišna št.</label><input id="hisna" autocapitalize="characters"></div>
     </div>
     <label for="kraj">Kraj</label>
-    <input id="kraj" required autocapitalize="words" list="kraji">
+    <input id="kraj" autocapitalize="words" list="kraji">
     <datalist id="kraji"></datalist>
     <div class="two">
-      <div><label for="datum">Datum</label><input id="datum" type="date" required></div>
-      <div><label for="ura">Ura</label><input id="ura" type="time"></div>
+      <div><label for="datum">Datum</label><input id="datum" type="date"></div>
+      <div id="uraPolje"><label for="ura">Ura</label><input id="ura" type="time"></div>
     </div>
     <label for="opomba">Opomba</label>
     <textarea id="opomba"></textarea>
@@ -266,14 +277,19 @@ textarea { min-height: 72px; resize: vertical; }
 </div>
 
 <script>
-const K_VISITS = "obiski-v1", K_SHIFTS = "obiski-izmene", K_SET = "obiski-nastavitve";
+const K_VISITS = "obiski-v1", K_SHIFTS = "obiski-izmene", K_SET = "obiski-nastavitve", K_SORTS = "obiski-razvrstitev", K_CAL = "obiski-koledar";
 const MONTHS = ["januar","februar","marec","april","maj","junij","julij","avgust","september","oktober","november","december"];
 const WEEKDAYS = ["nedelja","ponedeljek","torek","sreda","četrtek","petek","sobota"];
-const SHIFTS = { d: "Dopoldne", p: "Popoldne", z: "Dežurna", o: "Dopust", b: "Bolniška" };
-const SHIFT_BADGE = { d: "D", p: "P", z: "Ž", o: "DO", b: "BO" };
+const SHIFTS = { d: "Dopoldanska", c: "Celodnevna", o: "Dopust", b: "Bolniška", s: "Seminar" };
+const SHIFT_HOURS = { d: "7.00–14.00", c: "7.00–19.00" };
+const OLD_SHIFTS = { p: "Popoldne", z: "Dežurna" };   // ni jih vec mogoce izbrati, shranjeni dnevi jih ohranijo
+const SHIFT_BADGE = { d: "D", c: "C", o: "DO", b: "BO", s: "S", p: "P", z: "Ž" };
+const VISIT_TYPES = ["Preveza", "Kri", "INR", "SUK", "Injekcija", "Babiški", "VAP", "PICC", "Prehrana", "Cepljenje", "POSO", "POKP", "Drugo"];
+const SORTS = { moj: "Moj vrstni red", pot: "Po poti", ime: "Po imenu", vrsta: "Po vrsti obiska", odprti: "Neopravljeni najprej" };
 
-let visits = [], shifts = {}, settings = { nav: "google", big: false };
-let sel, mon;           // izbran dan (yyyy-mm-dd), prikazani mesec {y, m}
+let visits = [], shifts = {}, sorts = {}, settings = { nav: "google", big: false };
+let sel, view;          // izbran dan in dan, okoli katerega je prikazan koledar (oba yyyy-mm-dd)
+let calOpen = false;    // cel mesec ali samo en teden
 let query = "";
 let editingId = null;
 let ordering = false;
@@ -291,7 +307,13 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&a
 const $ = id => document.getElementById(id);
 const icon = name => '<svg class="ic" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
 
-function addrOf(v) { return (v.ulica + " " + (v.hisna || "")).trim() + ", " + v.kraj; }
+const hasAddr = v => !!(v.ulica || v.hisna);
+function addrOf(v) {
+  if (!v.ulica) return [v.kraj, v.hisna].filter(Boolean).join(" ");     // vasi brez ulic: "Godič 12"
+  return [[v.ulica, v.hisna].filter(Boolean).join(" "), v.kraj].filter(Boolean).join(", ");
+}
+const nameOf = v => v.oseba || "Brez imena";
+const phoneOf = v => (v.telefon || "").replace(/[^\d+]/g, "");
 function mapsUrl(v) {
   const dest = encodeURIComponent(addrOf(v) + ", Slovenija");
   if (settings.nav === "apple") return "https://maps.apple.com/?dirflg=d&daddr=" + dest;
@@ -307,94 +329,171 @@ function dayLabel(s) {
   if (diff === -1) return "Včeraj, " + base;
   return cap;
 }
-function sortDay(a, b) { return (a.vrstniRed ?? Infinity) - (b.vrstniRed ?? Infinity) || sortVisits(a, b); }
-const visitsOn = day => visits.filter(v => v.datum === day).sort(sortDay);
-function sortVisits(a, b) { return (a.datum + (a.ura || "99:99")).localeCompare(b.datum + (b.ura || "99:99")); }
 
-function visitHtml(v, isNext) {
-  return '<div class="visit' + (v.opravljeno ? " done" : "") + (isNext ? " next" : "") + '">' +
+// brez rocnega vrstnega reda velja vrstni red vnosa (sort je stabilen)
+const byManual = (a, b) => (a.vrstniRed ?? Infinity) - (b.vrstniRed ?? Infinity) || 0;
+const visitsOn = day => visits.filter(v => v.datum === day).sort(byManual);
+const sortOf = day => sorts[day] in SORTS ? sorts[day] : "moj";
+const collator = new Intl.Collator("sl", { numeric: true, sensitivity: "base" });
+const emptyLast = (a, b) => !a - !b || collator.compare(a, b);
+
+function splitTown(v) {
+  const kraj = v.kraj || "", code = (kraj.match(/\b\d{4}\b/) || [""])[0];
+  return { code, town: kraj.replace(code, "").replace(/^[\s,]+|[\s,]+$/g, "").toLowerCase() };
+}
+// Samo razvrscanje po zapisanem naslovu; naslovi pacientov ne gredo nikamor.
+function sortByAddress(list) {
+  const codes = {};
+  for (const v of visits) { const { code, town } = splitTown(v); if (code) codes[town] = codes[town] || code; }
+  const keys = new Map(list.map(v => {
+    const { code, town } = splitTown(v);
+    const full = [v.ulica, v.hisna].filter(Boolean).join(" ").trim();
+    const [, street, number] = full.match(/^(.*?)\s*(\d+\s*\p{L}?)$/u) || [null, full, ""];
+    return [v, { none: !hasAddr(v), code: code || codes[town] || "", town, street, number: number.replace(/\s/g, "") }];
+  }));
+  return list.sort((v, w) => {
+    const a = keys.get(v), b = keys.get(w);
+    return a.none - b.none || emptyLast(a.code, b.code) || emptyLast(a.town, b.town) ||
+      collator.compare(a.street, b.street) || collator.compare(a.number, b.number);
+  });
+}
+function typeRank(v) {
+  if (!v.obisk) return VISIT_TYPES.length + 1;
+  const i = VISIT_TYPES.indexOf(v.obisk);
+  return i < 0 ? VISIT_TYPES.length : i;
+}
+function dayList(day) {
+  const list = visitsOn(day);
+  switch (sortOf(day)) {
+    case "pot": return sortByAddress(list);
+    case "ime": return list.sort((a, b) => emptyLast(a.oseba || "", b.oseba || ""));
+    case "vrsta": return list.sort((a, b) => typeRank(a) - typeRank(b) || collator.compare(a.obisk || "", b.obisk || ""));
+    case "odprti": return list.sort((a, b) => !!a.opravljeno - !!b.opravljeno);
+    default: return list;
+  }
+}
+
+const whoHtml = v => '<span class="who' + (v.oseba ? "" : " none") + '">' + esc(nameOf(v)) + "</span>";
+
+function visitHtml(v, { next = false, movable = false } = {}) {
+  const phone = phoneOf(v);
+  const links =
+    (hasAddr(v) ? '<a class="nav" href="' + esc(mapsUrl(v)) + '">' + icon("pot") + '<span class="addr">' + esc(addrOf(v)) + "</span></a>" : "") +
+    (phone ? '<a class="tel" href="tel:' + esc(phone) + '" aria-label="Pokliči: ' + esc(nameOf(v)) + '">' + icon("telefon") + "</a>" : "");
+  return '<div class="visit' + (v.opravljeno ? " done" : "") + (next ? " next" : "") + '"' + (movable ? ' data-card="' + v.id + '"' : "") + ">" +
     '<div class="row1">' +
     '<button class="check" data-done="' + v.id + '" aria-label="Opravljeno" aria-pressed="' + !!v.opravljeno + '"><span class="ring">' + (v.opravljeno ? icon("kljukica") : "") + "</span></button>" +
     '<div class="main">' +
     (v.ura ? '<span class="time">' + esc(v.ura) + "</span> " : "") +
-    '<span class="who">' + esc(v.oseba) + "</span>" +
+    whoHtml(v) +
     (v.obisk ? '<div class="what">' + esc(v.obisk) + "</div>" : "") +
     (v.diagnoza || v.zdravnik ? '<div class="meta">' + [v.diagnoza && "Diagnoza: " + esc(v.diagnoza), v.zdravnik && "Zdravnik: " + esc(v.zdravnik)].filter(Boolean).join(" · ") + "</div>" : "") +
+    (v.kraj && !hasAddr(v) ? '<div class="meta">' + esc(v.kraj) + "</div>" : "") +
     (v.opomba ? '<div class="note">' + esc(v.opomba) + "</div>" : "") +
     "</div>" +
     '<button class="edit" data-edit="' + v.id + '">Uredi</button>' +
     "</div>" +
-    '<div class="links">' +
-    '<a class="nav" href="' + esc(mapsUrl(v)) + '">' + icon("pot") + '<span class="addr">' + esc(addrOf(v)) + "</span></a>" +
-    (v.telefon ? '<a class="tel" href="tel:' + esc(v.telefon.replace(/[^\d+]/g, "")) + '" aria-label="Pokliči: ' + esc(v.oseba) + '">' + icon("telefon") + "</a>" : "") +
-    "</div></div>";
+    (links ? '<div class="links">' + links + "</div>" : "") +
+    "</div>";
+}
+
+function sortHtml() {
+  const mode = sortOf(sel);
+  return '<div class="sortbar"><select id="razvrsti" aria-label="Razvrsti obiske">' +
+    Object.keys(SORTS).map(k => '<option value="' + k + '"' + (k === mode ? " selected" : "") + ">" + SORTS[k] + "</option>").join("") +
+    '</select><button data-order="1">Premikaj s puščicami</button></div>' +
+    '<p class="orderhint">' + (mode === "pot" ? "Združeno po kraju, ulici in hišni številki. To ni izračun najkrajše poti. " : "") +
+    "Za premik obisk pridrži in povleci.</p>";
 }
 
 function orderHtml(list) {
-  return '<div class="orderbar"><button data-order-reset="1">Razvrsti po uri</button>' +
-    '<button class="finish" data-order="0">Končano</button></div>' +
-    list.map((v, i) => '<div class="orow"><span class="pos">' + (i + 1) + '.</span><div class="main">' +
-      '<div class="who">' + esc(v.oseba) + '</div><div class="meta">' + (v.ura ? esc(v.ura) + " · " : "") + esc(addrOf(v)) + "</div></div>" +
-      '<button data-move="-1" data-id="' + v.id + '" aria-label="Premakni gor: ' + esc(v.oseba) + '"' + (i === 0 ? " disabled" : "") + ">" + icon("gor") + "</button>" +
-      '<button data-move="1" data-id="' + v.id + '" aria-label="Premakni dol: ' + esc(v.oseba) + '"' + (i === list.length - 1 ? " disabled" : "") + ">" + icon("dol") + "</button></div>").join("");
+  return '<div class="orderbar"><button class="finish" data-order="0">Končano</button></div>' +
+    list.map((v, i) => '<div class="orow" data-card="' + v.id + '"><span class="pos">' + (i + 1) + '.</span><div class="main">' +
+      "<div>" + whoHtml(v) + '</div><div class="meta">' + esc([v.ura, addrOf(v) || v.obisk].filter(Boolean).join(" · ")) + "</div></div>" +
+      '<button data-move="-1" data-id="' + v.id + '" aria-label="Premakni gor: ' + esc(nameOf(v)) + '"' + (i === 0 ? " disabled" : "") + ">" + icon("gor") + "</button>" +
+      '<button data-move="1" data-id="' + v.id + '" aria-label="Premakni dol: ' + esc(nameOf(v)) + '"' + (i === list.length - 1 ? " disabled" : "") + ">" + icon("dol") + "</button></div>").join("");
 }
 
-function moveVisit(id, step) {
-  const list = visitsOn(sel);
-  const i = list.findIndex(v => v.id === id);
-  [list[i], list[i + step]] = [list[i + step], list[i]];
+// Premik v razvrscenem pogledu naredi iz prikazanega reda nov rocni red.
+function moveVisit(from, to) {
+  const list = dayList(sel);
+  if (sortOf(sel) !== "moj") {
+    if (list.some(v => v.vrstniRed != null) && !confirm("Za ta dan že imaš svoj vrstni red. Ga zamenjam s tem, ki je zdaj na zaslonu?")) return;
+    delete sorts[sel];
+    write(K_SORTS, sorts);
+  }
+  list.splice(to, 0, ...list.splice(from, 1));
   list.forEach((v, n) => { v.vrstniRed = n; });
+  write(K_VISITS, visits);
+}
+
+const addDays = (day, n) => { const d = parse(day); d.setDate(d.getDate() + n); return iso(d); };
+const weekStart = day => addDays(day, -((parse(day).getDay() + 6) % 7));   // ponedeljek
+
+function dayCell(key, list) {
+  const sh = shifts[key];
+  const dots = list.slice(0, 4).map(v => '<i class="' + (v.opravljeno ? "all" : "") + '"></i>').join("");
+  return '<button class="day' + (key === sel ? " sel" : "") + (key === iso(new Date()) ? " today" : "") + '" data-day="' + key + '">' +
+    '<span class="n">' + parse(key).getDate() + "</span>" +
+    (sh ? '<span class="badge ' + sh + '">' + SHIFT_BADGE[sh] + "</span>" : "") +
+    '<span class="dots">' + dots + "</span></button>";
 }
 
 function calendarHtml() {
-  const { y, m } = mon;
-  const first = new Date(y, m, 1);
-  const offset = (first.getDay() + 6) % 7;           // ponedeljek = 0
-  const days = new Date(y, m + 1, 0).getDate();
-  const today = iso(new Date());
+  const d = parse(view), y = d.getFullYear(), m = d.getMonth();
+  const start = weekStart(calOpen ? iso(new Date(y, m, 1)) : view);
+  const count = calOpen ? Math.round((new Date(y, m + 1, 1) - parse(start)) / 864e5) : 7;
+  const days = Array.from({ length: count }, (_, i) => addDays(start, i));
   const byDay = {};
   for (const v of visits) (byDay[v.datum] = byDay[v.datum] || []).push(v);
-  let cells = ["P", "T", "S", "Č", "P", "S", "N"].map(w => '<div class="wd">' + w + "</div>").join("");
-  for (let i = 0; i < offset; i++) cells += '<button class="day blank" tabindex="-1" aria-hidden="true"></button>';
-  for (let d = 1; d <= days; d++) {
-    const key = y + "-" + z2(m + 1) + "-" + z2(d);
-    const list = byDay[key] || [];
-    const dots = list.slice(0, 4).map(v => '<i class="' + (v.opravljeno ? "all" : "") + '"></i>').join("");
-    const sh = shifts[key];
-    cells += '<button class="day' + (key === sel ? " sel" : "") + (key === today ? " today" : "") + '" data-day="' + key + '">' +
-      '<span class="n">' + d + "</span>" +
-      (sh ? '<span class="badge ' + sh + '">' + SHIFT_BADGE[sh] + "</span>" : "") +
-      '<span class="dots">' + dots + "</span></button>";
-  }
+  const cells = days.map(key => calOpen && parse(key).getMonth() !== m
+    ? '<button class="day blank" tabindex="-1" aria-hidden="true"></button>'
+    : dayCell(key, byDay[key] || [])).join("");
+  const m1 = parse(days[0]).getMonth(), m2 = parse(days[6]).getMonth();
+  const title = calOpen || m1 === m2 ? MONTHS[m] + " " + y : MONTHS[m1] + " / " + MONTHS[m2];
+  const unit = calOpen ? "mesec" : "teden";
   return '<section class="cal"><div class="calhead">' +
-    '<button data-mon="-1" aria-label="Prejšnji mesec">' + icon("levo") + "</button>" +
-    '<div class="title">' + MONTHS[m].charAt(0).toUpperCase() + MONTHS[m].slice(1) + " " + y + "</div>" +
+    '<button data-cal="-1" aria-label="Prejšnji ' + unit + '">' + icon("levo") + "</button>" +
+    '<div class="title">' + title.charAt(0).toUpperCase() + title.slice(1) + "</div>" +
     '<button class="today" data-today="1">Danes</button>' +
-    '<button data-mon="1" aria-label="Naslednji mesec">' + icon("desno") + "</button>" +
-    '</div><div class="grid">' + cells + "</div></section>";
+    '<button data-cal="1" aria-label="Naslednji ' + unit + '">' + icon("desno") + "</button>" +
+    '</div><div class="grid" id="dnevi">' + ["P", "T", "S", "Č", "P", "S", "N"].map(w => '<div class="wd">' + w + "</div>").join("") + cells + "</div>" +
+    '<button class="calhandle" aria-expanded="' + calOpen + '" aria-controls="dnevi" aria-label="' + (calOpen ? "Skrči koledar na teden" : "Razširi koledar na mesec") + '">' + icon(calOpen ? "zlozi" : "razpri") + "</button></section>";
+}
+function setCalendar(open) {
+  calOpen = open;
+  if (!open) view = sel;
+  write(K_CAL, open); render();
+  document.querySelector(".calhandle").focus({ preventScroll: true });
+}
+
+function shiftHtml(sh = "") {
+  const option = (k, text, attrs = "") => '<option value="' + k + '"' + (k === sh ? " selected" : "") + attrs + ">" + text + "</option>";
+  return '<select id="izmena" class="shift ' + sh + '" aria-label="Status dneva">' +
+    option("", sh ? "Brez statusa" : "Izberi status dneva") +
+    (OLD_SHIFTS[sh] ? option(sh, OLD_SHIFTS[sh] + " (od prej)", " disabled") : "") +
+    Object.keys(SHIFTS).map(k => option(k, SHIFTS[k] + (SHIFT_HOURS[k] ? " (" + SHIFT_HOURS[k] + ")" : ""))).join("") +
+    "</select>";
 }
 
 function dayHtml() {
-  const list = visitsOn(sel);
-  const sh = shifts[sel];
+  const list = dayList(sel);
   const done = list.filter(v => v.opravljeno).length;
   const next = list.find(v => !v.opravljeno);
   return '<div class="dayhead">' +
     '<button data-step="-1" aria-label="Prejšnji dan">' + icon("levo") + "</button>" +
     "<h2>" + esc(dayLabel(sel)) + "</h2>" +
     '<button data-step="1" aria-label="Naslednji dan">' + icon("desno") + "</button></div>" +
-    '<div class="shifts" role="group" aria-label="Izmena">' +
-    Object.keys(SHIFTS).map(k => '<button class="' + k + '" data-shift="' + k + '" aria-pressed="' + (sh === k) + '"><span class="badge ' + k + '" aria-hidden="true">' + SHIFT_BADGE[k] + "</span>" + SHIFTS[k] + "</button>").join("") +
-    "</div>" +
+    shiftHtml(shifts[sel]) +
     (list.length ? '<p class="summary">Obiskov: ' + list.length + " · opravljenih: " + done + "</p>" +
         (ordering ? orderHtml(list)
-          : (list.length > 1 ? '<div class="orderbar"><button data-order="1">Spremeni vrstni red</button></div>' : "") + list.map(v => visitHtml(v, v === next)).join(""))
+          : (list.length > 1 ? sortHtml() : "") + list.map(v => visitHtml(v, { next: v === next, movable: list.length > 1 })).join(""))
       : '<p class="empty">Ta dan ni vnesenih obiskov.</p>');
 }
 
 function searchHtml() {
   const q = query.toLowerCase();
-  const hits = visits.filter(v => [v.oseba, v.ulica, v.hisna, v.kraj, v.obisk, v.diagnoza, v.zdravnik, v.telefon, v.opomba].join(" ").toLowerCase().includes(q)).sort(sortVisits).reverse();
+  const hits = visits.filter(v => [v.oseba, v.ulica, v.hisna, v.kraj, v.obisk, v.diagnoza, v.zdravnik, v.telefon, v.opomba].join(" ").toLowerCase().includes(q)).sort((a, b) => b.datum.localeCompare(a.datum) || byManual(a, b));
   if (!hits.length) return '<p class="empty">Ni zadetkov.</p>';
   let html = "", last = "";
   for (const v of hits) {
@@ -408,10 +507,13 @@ function render() {
   $("main").innerHTML = query.trim() ? searchHtml() : calendarHtml() + dayHtml();
 }
 
+function fillTypes(current) {
+  const types = current && !VISIT_TYPES.includes(current) ? [current, ...VISIT_TYPES] : VISIT_TYPES;
+  $("obisk").innerHTML = '<option value="">Ni izbrano</option>' + types.map(t => '<option value="' + esc(t) + '">' + esc(t) + "</option>").join("");
+}
 function fillSuggestions() {
   const uniq = k => [...new Set(visits.map(v => v[k]).filter(Boolean))].sort();
   const opts = k => uniq(k).map(x => '<option value="' + esc(x) + '">').join("");
-  $("vrste").innerHTML = opts("obisk");
   $("zdravniki").innerHTML = opts("zdravnik");
   $("kraji").innerHTML = opts("kraj");
 }
@@ -420,10 +522,13 @@ function openForm(id) {
   editingId = id || null;
   const v = visits.find(x => x.id === id);
   fillSuggestions();
+  fillTypes(v && v.obisk);
   $("formTitle").textContent = v ? "Uredi obisk" : "Nov obisk";
   for (const f of FIELDS) $(f).value = v ? (v[f] || "") : "";
   if (!v) { $("datum").value = sel; $("kraj").value = read("obiski-zadnji-kraj", "Kamnik"); }
-  $("diagnozaPolje").hidden = !(v && v.diagnoza);   // samo za starejse vnose, ki jo ze imajo
+  // samo za starejse vnose, ki ju ze imajo
+  $("diagnozaPolje").hidden = !(v && v.diagnoza);
+  $("uraPolje").hidden = !(v && v.ura);
   $("del").hidden = !v;
   $("bg").classList.add("open");
 }
@@ -431,9 +536,7 @@ const closeForm = () => $("bg").classList.remove("open");
 
 function setDay(s) {
   ordering = false;
-  sel = s;
-  const d = parse(s);
-  mon = { y: d.getFullYear(), m: d.getMonth() };
+  sel = view = s;
 }
 
 $("add").onclick = () => openForm();
@@ -443,13 +546,14 @@ $("form").addEventListener("submit", e => {
   e.preventDefault();
   const data = {};
   for (const f of FIELDS) data[f] = $(f).value.trim();
-  if (editingId) {
-    const v = visits.find(x => x.id === editingId);
+  const v = visits.find(x => x.id === editingId);
+  data.datum = data.datum || (v ? v.datum : sel);
+  if (v) {
     if (v.datum !== data.datum) delete v.vrstniRed;
     Object.assign(v, data);
   }
   else visits.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), opravljeno: false, ...data });
-  write("obiski-zadnji-kraj", data.kraj);
+  if (data.kraj) write("obiski-zadnji-kraj", data.kraj);
   write(K_VISITS, visits);
   closeForm();
   query = ""; $("iskanje").value = "";
@@ -467,32 +571,135 @@ $("main").addEventListener("click", e => {
   const t = e.target;
   let el;
   if ((el = t.closest("[data-day]"))) { setDay(el.dataset.day); render(); return; }
-  if ((el = t.closest("[data-mon]"))) {
-    const d = new Date(mon.y, mon.m + Number(el.dataset.mon), 1);
-    mon = { y: d.getFullYear(), m: d.getMonth() }; render(); return;
+  if ((el = t.closest("[data-cal]"))) {
+    const n = Number(el.dataset.cal), d = parse(view);
+    view = calOpen ? iso(new Date(d.getFullYear(), d.getMonth() + n, 1)) : addDays(view, 7 * n);
+    render(); return;
   }
+  if (t.closest(".calhandle")) { setCalendar(!calOpen); return; }
   if (t.closest("[data-today]")) { setDay(iso(new Date())); render(); return; }
-  if ((el = t.closest("[data-step]"))) {
-    const d = parse(sel); d.setDate(d.getDate() + Number(el.dataset.step)); setDay(iso(d)); render(); return;
-  }
+  if ((el = t.closest("[data-step]"))) { setDay(addDays(sel, Number(el.dataset.step))); render(); return; }
   if ((el = t.closest("[data-order]"))) { ordering = el.dataset.order === "1"; render(); return; }
-  if (t.closest("[data-order-reset]")) {
-    visitsOn(sel).forEach(v => { delete v.vrstniRed; });
-    write(K_VISITS, visits); render(); return;
-  }
   if ((el = t.closest("[data-move]"))) {
-    moveVisit(el.dataset.id, Number(el.dataset.move)); write(K_VISITS, visits); render(); return;
-  }
-  if ((el = t.closest("[data-shift]"))) {
-    const k = el.dataset.shift;
-    if (shifts[sel] === k) delete shifts[sel]; else shifts[sel] = k;
-    write(K_SHIFTS, shifts); render(); return;
+    const { id, move } = el.dataset, from = dayList(sel).findIndex(v => v.id === id);
+    moveVisit(from, from + Number(move)); render();
+    const again = [...document.querySelectorAll("[data-move]")].filter(b => b.dataset.id === id && !b.disabled);
+    (again.find(b => b.dataset.move === move) || again[0]).focus({ preventScroll: true });
+    return;
   }
   if ((el = t.closest("[data-done]"))) {
     const v = visits.find(x => x.id === el.dataset.done); v.opravljeno = !v.opravljeno; write(K_VISITS, visits); render(); return;
   }
   if ((el = t.closest("[data-edit]"))) { openForm(el.dataset.edit); return; }
   if ((el = t.closest("[data-goto]"))) { query = ""; $("iskanje").value = ""; setDay(el.dataset.goto); render(); window.scrollTo(0, 0); }
+});
+
+$("main").addEventListener("change", e => {
+  const { id, value } = e.target;
+  if (id === "razvrsti") {
+    if (value === "moj") delete sorts[sel]; else sorts[sel] = value;
+    write(K_SORTS, sorts);
+  } else if (id === "izmena") {
+    if (value) shifts[sel] = value; else delete shifts[sel];
+    write(K_SHIFTS, shifts);
+  } else return;
+  render();
+  $(id).focus({ preventScroll: true });
+});
+
+// poteg dol ali gor po rocaju koledarja
+let swipeY = null;
+$("main").addEventListener("touchstart", e => { swipeY = e.target.closest(".calhandle") ? e.touches[0].clientY : null; }, { passive: true });
+$("main").addEventListener("touchend", e => {
+  if (swipeY === null) return;
+  const dy = e.changedTouches[0].clientY - swipeY;
+  swipeY = null;
+  if (Math.abs(dy) < 20) return;      // navaden dotik uredi klik
+  if (e.cancelable) e.preventDefault();
+  if (dy > 0 !== calOpen) setCalendar(dy > 0);
+}, { passive: false });
+
+// pridrzi in povleci
+const HOLD_MS = 400, SLOP = 10, EDGE = 80;
+let drag = null;
+
+function pressStart(target, x, y) {
+  const card = target.closest("[data-card]");
+  if (drag || !card || target.closest("button")) return;
+  drag = { card, x, y, active: false, timer: setTimeout(lift, HOLD_MS) };
+}
+function lift() {
+  const cards = [...document.querySelectorAll("[data-card]")];
+  const boxes = cards.map(c => { const b = c.getBoundingClientRect(); return { top: b.top + scrollY, bottom: b.bottom + scrollY }; });
+  const from = cards.indexOf(drag.card);
+  const gap = parseFloat(getComputedStyle(drag.card).marginBottom);
+  Object.assign(drag, { active: true, cards, boxes, from, to: from, startY: drag.y + scrollY, step: boxes[from].bottom - boxes[from].top + gap });
+  $("main").classList.add("dragging");
+  drag.card.classList.add("lifted");
+  drag.frame = requestAnimationFrame(follow);
+}
+function follow() {
+  const topEdge = document.querySelector("header").offsetHeight + EDGE, bottomEdge = innerHeight - EDGE;
+  const over = drag.y < topEdge ? drag.y - topEdge : Math.max(0, drag.y - bottomEdge);
+  if (over) scrollBy(0, Math.max(-14, Math.min(14, over / 5)));
+  const { boxes, from, step } = drag, own = boxes[from];
+  const dy = Math.max(boxes[0].top - own.top, Math.min(boxes[boxes.length - 1].bottom - own.bottom, drag.y + scrollY - drag.startY));
+  drag.to = from;
+  drag.cards.forEach((c, i) => {
+    if (i === from) { c.style.transform = "translateY(" + dy + "px)"; return; }
+    const mid = (boxes[i].top + boxes[i].bottom) / 2;
+    const shift = i < from && own.top + dy < mid ? 1 : i > from && own.bottom + dy > mid ? -1 : 0;
+    drag.to -= shift;
+    c.style.transform = shift ? "translateY(" + shift * step + "px)" : "";
+  });
+  drag.frame = requestAnimationFrame(follow);
+}
+function pressMove(x, y) {
+  if (!drag.active && Math.hypot(x - drag.x, y - drag.y) > SLOP) { pressEnd(false); return; }
+  if (drag.active) { drag.x = x; drag.y = y; }
+}
+function pressEnd(commit) {
+  const { active, card, from, to, timer, frame } = drag;
+  clearTimeout(timer); cancelAnimationFrame(frame);
+  drag = null;
+  if (!active) return;
+  const id = card.dataset.card, top = card.getBoundingClientRect().top;
+  $("main").classList.remove("dragging");
+  if (commit && to !== from) moveVisit(from, to);
+  render();
+  const now = [...document.querySelectorAll("[data-card]")].find(c => c.dataset.card === id);
+  if (now && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+    now.animate([{ transform: "translateY(" + (top - now.getBoundingClientRect().top) + "px)" }, { transform: "none" }], { duration: 180, easing: "cubic-bezier(.22, 1, .36, 1)" });
+}
+
+$("main").addEventListener("touchstart", e => {
+  if (e.touches.length > 1) { if (drag) pressEnd(false); return; }
+  pressStart(e.target, e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: true });
+// ne sme biti pasiven: ko je obisk dvignjen, mora ustaviti drsenje strani
+$("main").addEventListener("touchmove", e => {
+  if (!drag) return;
+  if (drag.active) e.preventDefault();
+  pressMove(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: false });
+$("main").addEventListener("touchend", e => {
+  if (!drag) return;
+  if (drag.active && e.cancelable) e.preventDefault();
+  pressEnd(true);
+}, { passive: false });
+$("main").addEventListener("touchcancel", () => { if (drag) pressEnd(false); });
+$("main").addEventListener("contextmenu", e => { if (drag) e.preventDefault(); });
+$("main").addEventListener("dragstart", e => { if (drag) e.preventDefault(); });
+$("main").addEventListener("mousedown", e => { if (e.button === 0) pressStart(e.target, e.clientX, e.clientY); });
+addEventListener("mousemove", e => { if (drag) pressMove(e.clientX, e.clientY); });
+addEventListener("mouseup", () => {
+  if (!drag) return;
+  if (drag.active) {
+    const stop = e => { e.preventDefault(); e.stopPropagation(); };
+    addEventListener("click", stop, true);
+    setTimeout(() => removeEventListener("click", stop, true));
+  }
+  pressEnd(true);
 });
 
 // nastavitve
@@ -508,7 +715,7 @@ $("navapp").onchange = e => { settings.nav = e.target.value; write(K_SET, settin
 $("velikost").onchange = e => { settings.big = e.target.value === "big"; write(K_SET, settings); applySettings(); };
 
 $("export").onclick = () => {
-  const blob = new Blob([JSON.stringify({ visits, shifts }, null, 2)], { type: "application/json" });
+  const blob = new Blob([JSON.stringify({ visits, shifts, sorts }, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob); a.download = "obiski-" + iso(new Date()) + ".json";
   document.body.appendChild(a); a.click(); a.remove();
@@ -522,14 +729,14 @@ $("import").onclick = () => {
       const vs = Array.isArray(data) ? data : data.visits;       // starejsa kopija je bila samo seznam
       if (!Array.isArray(vs)) throw 0;
       if (!confirm("Zamenjam trenutne obiske (" + visits.length + ") s kopijo (" + vs.length + ")?")) return;
-      visits = vs; shifts = (!Array.isArray(data) && data.shifts) || {};
-      write(K_VISITS, visits); write(K_SHIFTS, shifts); render();
+      visits = vs; shifts = (!Array.isArray(data) && data.shifts) || {}; sorts = data.sorts || {};
+      write(K_VISITS, visits); write(K_SHIFTS, shifts); write(K_SORTS, sorts); render();
     } catch (e) { alert("Datoteka ni veljavna kopija."); }
   };
   inp.click();
 };
 
-visits = read(K_VISITS, []); shifts = read(K_SHIFTS, {}); settings = Object.assign(settings, read(K_SET, {}));
+visits = read(K_VISITS, []); shifts = read(K_SHIFTS, {}); sorts = read(K_SORTS, {}); calOpen = read(K_CAL, false); settings = Object.assign(settings, read(K_SET, {}));
 setDay(iso(new Date())); applySettings(); render();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

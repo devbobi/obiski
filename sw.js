@@ -1,4 +1,4 @@
-const CACHE = "obiski-v3";
+const CACHE = "obiski-v4";
 const FILES = ["./", "index.html", "manifest.json", "icon-180.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
