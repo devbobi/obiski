@@ -191,17 +191,22 @@ a.nav .addr { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .periods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 8px; }
 .periods button { min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-weight: 500; padding: 0; }
 .periods button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
-.range { margin-bottom: 16px; }
+.range { margin-bottom: 12px; }
 .range h2 { margin: 0; line-height: 1.25; }
 .panel { background: var(--card); border-radius: 16px; box-shadow: var(--lift); padding: 16px; margin-bottom: 12px; }
 .panel h2 { margin: 0 0 8px; font-size: 1.05rem; font-weight: 600; }
 .panel p { margin: 4px 0 0; color: var(--muted); font-size: .9rem; }
-.panel .total { margin: 0; color: var(--text); font-size: 1.3rem; font-weight: 600; }
+.quick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.quick button { min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-weight: 500; }
+.quick button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
 .rows { list-style: none; margin: 0; padding: 0; }
 .rows li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 8px 0; overflow-wrap: anywhere; }
 .rows li + li { border-top: 1px solid var(--line); }
 .rows b { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
 .rows small { grid-column: 1 / -1; color: var(--muted); font-size: .85rem; }
+.types h2 { font-size: 1.3rem; }
+.types li { align-items: center; font-size: 1.15rem; }
+.types b { font-size: 1.6rem; line-height: 1.1; }
 .bar { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--line); }
 .bar i { display: block; height: 100%; min-width: 8px; border-radius: 4px; background: var(--accent); }
 
@@ -668,48 +673,60 @@ function periodTitle(from, to) {
   const start = a.getDate() + "." + (a.getMonth() === b.getMonth() ? "" : " " + MONTHS[a.getMonth()]) + (a.getFullYear() === y ? "" : " " + a.getFullYear());
   return start + " – " + b.getDate() + ". " + MONTHS[b.getMonth()] + " " + y;
 }
-function countBy(list, keyOf) {
-  const counts = new Map();
-  for (const x of list) counts.set(keyOf(x), (counts.get(keyOf(x)) || 0) + 1);
-  return [...counts];
+function groupBy(list, keyOf) {
+  const groups = new Map();
+  for (const x of list) groups.set(keyOf(x), [...(groups.get(keyOf(x)) || []), x]);
+  return [...groups];
 }
+const byType = list => groupBy(list, v => v.obisk || "").map(([type, group]) => [type, group.length])
+  .sort((a, b) => b[1] - a[1] || typeRank({ obisk: a[0] }) - typeRank({ obisk: b[0] }) || collator.compare(a[0], b[0]));
+
+// stejejo vsi vneseni obiski, ne glede na to, ali so odkljukani
 function periodStats(from, to) {
   const inside = day => day >= from && day <= to;
-  const planned = visits.filter(v => inside(v.datum)), done = planned.filter(v => v.opravljeno);
-  const perDay = countBy(done, v => v.datum).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  const shiftDays = Object.fromEntries(countBy(Object.keys(shifts).filter(inside), day => shifts[day]));
+  const list = visits.filter(v => inside(v.datum)).sort((a, b) => a.datum.localeCompare(b.datum));
+  const perDay = groupBy(list, v => v.datum);
+  const most = Math.max(0, ...perDay.map(([, group]) => group.length));
+  const shiftDays = Object.fromEntries(groupBy(Object.keys(shifts).filter(inside), day => shifts[day]).map(([k, days]) => [k, days.length]));
   return {
-    planned: planned.length, done: done.length,
-    types: countBy(done, v => v.obisk || "").sort((a, b) => b[1] - a[1] || typeRank({ obisk: a[0] }) - typeRank({ obisk: b[0] }) || collator.compare(a[0], b[0])),
-    patients: distinctPatients(done).length, nameless: done.filter(v => !v.oseba).length,
-    workDays: perDay.length, busiest: perDay[0], busiestTies: perDay.filter(d => d[1] === perDay[0][1]).length - 1,
+    total: list.length, types: byType(list), days: perDay.length,
+    parts: (period === "leto" ? groupBy(list, v => v.datum.slice(0, 7)) : perDay).map(([key, group]) => ({ key, total: group.length, types: byType(group) })),
+    patients: distinctPatients(list).length, nameless: list.filter(v => !v.oseba).length,
+    most, busiest: perDay.filter(([, group]) => group.length === most).map(([day]) => day),
     shiftDays, hours: Object.keys(SHIFT_LENGTH).reduce((sum, k) => sum + SHIFT_LENGTH[k] * (shiftDays[k] || 0), 0),
   };
 }
 
+const typeName = type => esc(type) || "Brez vrste";
+function partName(key) {
+  if (period === "leto") return MONTHS[Number(key.slice(5)) - 1];
+  const d = parse(key);
+  return WEEKDAYS[d.getDay()].slice(0, 3) + "., " + d.getDate() + ". " + (d.getMonth() + 1) + ".";
+}
 const rowHtml = (name, value, extra = "") => "<li><span>" + name + "</span><b>" + value + "</b>" + extra + "</li>";
-const panelHtml = (title, rows, after = "") => '<section class="panel"><h2>' + title + '</h2><ul class="rows">' + rows.join("") + "</ul>" + after + "</section>";
+const panelHtml = (title, rows, after = "", cls = "") => '<section class="panel ' + cls + '"><h2>' + title + '</h2><ul class="rows">' + rows.join("") + "</ul>" + after + "</section>";
 
 function statsHtml() {
   const [from, to] = periodRange(), s = periodStats(from, to), wide = period !== "dan";
+  const today = iso(new Date()), quick = (day, label) => '<button data-stat-day="' + day + '" aria-pressed="' + (day === statDay) + '">' + label + "</button>";
   let html = '<div class="periods" role="group" aria-label="Obdobje">' +
     Object.keys(PERIODS).map(k => '<button data-period="' + k + '" aria-pressed="' + (k === period) + '">' + PERIODS[k] + "</button>").join("") + "</div>" +
     '<div class="calhead range"><button data-stat-move="-1" aria-label="Prejšnje obdobje">' + icon("levo") + '</button><h2 class="title">' + periodTitle(from, to) + "</h2>" +
-    '<button class="today" data-stat-today="1">Danes</button><button data-stat-move="1" aria-label="Naslednje obdobje">' + icon("desno") + "</button></div>";
+    (wide ? '<button class="today" data-stat-day="' + today + '">Danes</button>' : "") +
+    '<button data-stat-move="1" aria-label="Naslednje obdobje">' + icon("desno") + "</button></div>" +
+    (wide ? "" : '<div class="quick">' + quick(today, "Danes") + quick(addDays(today, 1), "Jutri") + "</div>");
 
-  if (!s.planned) html += '<p class="empty">V tem obdobju ni vnesenih obiskov.</p>';
-  else html += '<section class="panel"><p class="total">Opravljeno ' + s.done + " od " + s.planned + "</p>" +
-    "<p>" + (s.done < s.planned ? "Neopravljeno: " + (s.planned - s.done) + ". " : "") + "Spodaj štejejo samo obiski, ki so označeni kot opravljeni.</p></section>";
-
-  if (s.done) {
-    html += panelHtml("Opravljeni obiski po vrsti", s.types.map(([type, n]) =>
-      rowHtml(type ? esc(type) : "Brez vrste", n, '<span class="bar" aria-hidden="true"><i style="width:' + 100 * n / s.types[0][1] + '%"></i></span>')));
+  if (!s.total) html += '<p class="empty">' + (wide ? "V tem obdobju" : "Ta dan") + " ni vnesenih obiskov.</p>";
+  else {
+    html += panelHtml("Skupaj " + visitCount(s.total), s.types.map(([type, n]) =>
+      rowHtml(typeName(type), n, '<span class="bar" aria-hidden="true"><i style="width:' + 100 * n / s.types[0][1] + '%"></i></span>')), "", "types");
+    if (wide) html += panelHtml(period === "leto" ? "Po mesecih, desno skupaj" : "Po dnevih, desno skupaj", s.parts.map(part =>
+      rowHtml("<strong>" + partName(part.key) + ":</strong> " + part.types.map(([type, n]) => typeName(type) + " " + n).join(", "), part.total)));
     const rows = [rowHtml("Različnih pacientov", s.patients, s.nameless ? "<small>Brez imena: " + visitCount(s.nameless) + ", ni všteto</small>" : "")];
     if (wide) rows.push(
-      rowHtml("Povprečno na delovni dan", (s.done / s.workDays).toLocaleString("sl-SI", { maximumFractionDigits: 1 }),
-        "<small>Delovni dan je dan z vsaj enim opravljenim obiskom: " + dayCount(s.workDays) + "</small>"),
-      rowHtml("Največ obiskov v dnevu", s.busiest[1],
-        "<small>" + esc(dayLabel(s.busiest[0])) + (s.busiestTies ? " · enako še " + dayCount(s.busiestTies) : "") + "</small>"));
+      rowHtml("Povprečno na dan z obiski", (s.total / s.days).toLocaleString("sl-SI", { maximumFractionDigits: 1 }), "<small>Vnesene obiske ima " + dayCount(s.days) + "</small>"),
+      rowHtml("Največ obiskov v dnevu", s.most,
+        "<small>" + esc(dayLabel(s.busiest[0])) + (s.busiest.length > 1 ? " · enako še " + dayCount(s.busiest.length - 1) : "") + "</small>"));
     html += panelHtml("Pregled", rows);
   }
 
@@ -902,7 +919,7 @@ $("main").addEventListener("click", e => {
   if (t.closest(".calhandle")) { setCalendar(!calOpen); return; }
   if ((el = t.closest("[data-period]"))) { period = el.dataset.period; render(); return; }
   if ((el = t.closest("[data-stat-move]"))) { movePeriod(Number(el.dataset.statMove)); render(); return; }
-  if (t.closest("[data-stat-today]")) { statDay = iso(new Date()); render(); return; }
+  if ((el = t.closest("[data-stat-day]"))) { statDay = el.dataset.statDay; render(); return; }
   if (t.closest("[data-today]")) { setDay(iso(new Date())); render(); return; }
   if ((el = t.closest("[data-step]"))) { setDay(addDays(sel, Number(el.dataset.step))); render(); return; }
   if ((el = t.closest("[data-order]"))) { ordering = el.dataset.order === "1"; render(); return; }
