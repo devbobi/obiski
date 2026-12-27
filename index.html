@@ -34,6 +34,7 @@
   --sh-o: #256b2c; --sh-o-bg: #d9f0d8;
   --sh-b: #6a3d9a; --sh-b-bg: #ebdff8;
   --ease: cubic-bezier(.22, 1, .36, 1);
+  --tabs: calc(max(56px, 3.1rem) + env(safe-area-inset-bottom));
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -64,7 +65,7 @@ html, body { margin: 0; }
 body {
   background: var(--bg); color: var(--text);
   font: 1rem/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  padding-bottom: calc(100px + env(safe-area-inset-bottom));
+  padding-bottom: calc(96px + var(--tabs));
 }
 button, a { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
 button { font: inherit; color: inherit; transition: background-color .15s var(--ease), transform .15s var(--ease); }
@@ -95,8 +96,17 @@ main { padding: 12px 16px; }
 .day.sel { background: var(--accent); color: var(--accent-text); }
 .day.today:not(.sel) { background: var(--accent-soft); color: var(--accent-ink); }
 .day.blank { visibility: hidden; }
-.day .n { font-weight: 500; font-size: .95rem; font-variant-numeric: tabular-nums; }
+.day .n, .legend b { font-weight: 500; font-size: .95rem; font-variant-numeric: tabular-nums; padding: 0 2px; border-bottom: 2px solid transparent; }
 .day.sel .n, .day.today .n { font-weight: 600; }
+/* prazniki: polna crta = dela prosto, pikcasta = ostali */
+.day .n.free, .legend .free { color: var(--danger); font-weight: 700; border-bottom-color: currentColor; }
+.day .n.hol, .legend .hol { border-bottom: 2px dotted var(--muted); }
+.day.sel .n { color: inherit; }
+.day.sel .n.hol { border-bottom-color: currentColor; }
+.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 8px 0 0; color: var(--muted); font-size: .8rem; }
+.legend b { display: inline-block; line-height: 1.1; margin-right: 4px; }
+.holiday { margin: -4px 0 8px; text-align: center; font-size: .9rem; color: var(--muted); text-wrap: balance; }
+.holiday.free { color: var(--danger); font-weight: 600; }
 .badge { font-size: .65rem; font-weight: 600; border-radius: 4px; padding: 0 4px; line-height: 1.3; }
 .badge.d { color: var(--sh-d); background: var(--sh-d-bg); }
 .badge.c { color: var(--sh-c); background: var(--sh-c-bg); }
@@ -162,14 +172,38 @@ a.nav, a.tel { display: flex; align-items: center; gap: 8px; min-height: 48px; p
 a.nav { flex: 1; min-width: 0; }
 a.nav .addr { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .visit.next a.nav { background: var(--accent); color: var(--accent-text); font-weight: 600; }
+.alert { margin: 0 0 12px; padding: 12px; border: 2px solid var(--danger); border-radius: 10px; background: var(--card); font-weight: 500; }
 .empty { text-align: center; color: var(--muted); margin: 28px 0; }
 .sdate { display: block; width: 100%; min-height: 44px; text-align: left; border: 0; background: none; margin: 12px 0 0; padding: 0; font-size: .95rem; color: var(--accent-ink); font-weight: 600; }
 .fab {
-  position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 6;
+  position: fixed; right: 16px; bottom: calc(16px + var(--tabs)); z-index: 6;
   display: flex; align-items: center; gap: 8px; min-height: 56px;
   background: var(--accent); color: var(--accent-text); border: 0; border-radius: 16px;
   padding: 0 20px 0 16px; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,.18);
 }
+
+.fab[hidden] { display: none; }
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; height: var(--tabs); padding-bottom: env(safe-area-inset-bottom); background: var(--card); border-top: 1px solid var(--line); }
+.tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; border-top: 3px solid transparent; background: none; color: var(--muted); font-size: .8rem; font-weight: 500; padding: 0; }
+.tabs button[aria-current="page"] { color: var(--accent-ink); border-top-color: currentColor; font-weight: 700; }
+
+/* statistika */
+.periods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 8px; }
+.periods button { min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-weight: 500; padding: 0; }
+.periods button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+.range { margin-bottom: 16px; }
+.range h2 { margin: 0; line-height: 1.25; }
+.panel { background: var(--card); border-radius: 16px; box-shadow: var(--lift); padding: 16px; margin-bottom: 12px; }
+.panel h2 { margin: 0 0 8px; font-size: 1.05rem; font-weight: 600; }
+.panel p { margin: 4px 0 0; color: var(--muted); font-size: .9rem; }
+.panel .total { margin: 0; color: var(--text); font-size: 1.3rem; font-weight: 600; }
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 8px 0; overflow-wrap: anywhere; }
+.rows li + li { border-top: 1px solid var(--line); }
+.rows b { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.rows small { grid-column: 1 / -1; color: var(--muted); font-size: .85rem; }
+.bar { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--line); }
+.bar i { display: block; height: 100%; min-width: 8px; border-radius: 4px; background: var(--accent); }
 
 /* listi */
 .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 10; display: none; }
@@ -186,6 +220,12 @@ textarea { min-height: 72px; resize: vertical; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .addr2 { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
 .two > div, .addr2 > div { min-width: 0; }
+#krajDrug { margin-top: 8px; }
+.offers { display: grid; margin-top: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.offers:empty { display: none; }
+.offers button { min-height: 48px; padding: 6px 12px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; overflow-wrap: anywhere; }
+.offers button:first-child { border-top: 0; }
+.offers small { display: block; color: var(--muted); font-size: .85rem; }
 .actions { display: flex; gap: 8px; margin-top: 20px; }
 .actions button { flex: 1; min-height: 52px; padding: 12px 8px; border-radius: 10px; font-weight: 500; border: 1px solid var(--line); background: var(--card); }
 .actions .save { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; flex: 2; }
@@ -205,6 +245,8 @@ textarea { min-height: 72px; resize: vertical; }
   <symbol id="i-zlozi" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
   <symbol id="i-gor" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></symbol>
   <symbol id="i-dol" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
+  <symbol id="i-koledar" viewBox="0 0 24 24"><path d="M8 2v4M16 2v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/></symbol>
+  <symbol id="i-statistika" viewBox="0 0 24 24"><path d="M4 21V11M12 21V3M20 21v-7"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
   <symbol id="i-kljukica" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-pot" viewBox="0 0 24 24"><path d="m3 11 19-9-9 19-2-8-8-2z"/></symbol>
@@ -219,14 +261,19 @@ textarea { min-height: 72px; resize: vertical; }
 </header>
 <main id="main"></main>
 <button class="fab" id="add"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Nov obisk</button>
+<nav class="tabs" id="tabs" aria-label="Strani">
+  <button data-page="koledar" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-koledar"/></svg>Koledar</button>
+  <button data-page="statistika"><svg class="ic" aria-hidden="true"><use href="#i-statistika"/></svg>Statistika</button>
+</nav>
 
 <div class="sheet-bg" id="bg">
   <form class="sheet" id="form" autocomplete="off">
     <h3 id="formTitle">Nov obisk</h3>
     <label for="oseba">Oseba</label>
-    <input id="oseba" autocapitalize="words">
+    <input id="oseba" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false">
+    <div class="offers" id="predlogiOseb" role="group" aria-label="Prejšnje osebe"></div>
     <label for="telefon">Telefon</label>
-    <input id="telefon" type="tel" inputmode="tel">
+    <input id="telefon" type="tel" inputmode="tel" autocomplete="off">
     <label for="obisk">Vrsta obiska</label>
     <select id="obisk"></select>
     <div id="diagnozaPolje"><label for="diagnoza">Diagnoza</label><input id="diagnoza"></div>
@@ -234,12 +281,13 @@ textarea { min-height: 72px; resize: vertical; }
     <input id="zdravnik" list="zdravniki" autocapitalize="words">
     <datalist id="zdravniki"></datalist>
     <div class="addr2">
-      <div><label for="ulica">Ulica</label><input id="ulica" autocapitalize="words"></div>
-      <div><label for="hisna">Hišna št.</label><input id="hisna" autocapitalize="characters"></div>
+      <div><label for="ulica">Ulica</label><input id="ulica" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false"></div>
+      <div><label for="hisna">Hišna št.</label><input id="hisna" autocapitalize="characters" autocomplete="off"></div>
     </div>
+    <div class="offers" id="predlogiUlic" role="group" aria-label="Prejšnje ulice"></div>
     <label for="kraj">Kraj</label>
-    <input id="kraj" autocapitalize="words" list="kraji">
-    <datalist id="kraji"></datalist>
+    <select id="kraj"></select>
+    <input id="krajDrug" aria-label="Ime kraja" placeholder="Vpiši kraj" autocapitalize="words" autocomplete="off" hidden>
     <div class="two">
       <div><label for="datum">Datum</label><input id="datum" type="date"></div>
       <div id="uraPolje"><label for="ura">Ura</label><input id="ura" type="time"></div>
@@ -282,23 +330,80 @@ const MONTHS = ["januar","februar","marec","april","maj","junij","julij","avgust
 const WEEKDAYS = ["nedelja","ponedeljek","torek","sreda","četrtek","petek","sobota"];
 const SHIFTS = { d: "Dopoldanska", c: "Celodnevna", o: "Dopust", b: "Bolniška", s: "Seminar" };
 const SHIFT_HOURS = { d: "7.00–14.00", c: "7.00–19.00" };
+const SHIFT_LENGTH = { d: 7, c: 12 };
 const OLD_SHIFTS = { p: "Popoldne", z: "Dežurna" };   // ni jih vec mogoce izbrati, shranjeni dnevi jih ohranijo
 const SHIFT_BADGE = { d: "D", c: "C", o: "DO", b: "BO", s: "S", p: "P", z: "Ž" };
 const VISIT_TYPES = ["Preveza", "Kri", "INR", "SUK", "Injekcija", "Babiški", "VAP", "PICC", "Prehrana", "Cepljenje", "POSO", "POKP", "Drugo"];
+const TOWNS = ["Kamnik"];        // stalni kraji v seznamu; prvi je izbran pri novem obisku
+const OTHER_TOWN = "__drug";
 const SORTS = { moj: "Moj vrstni red", pot: "Po poti", ime: "Po imenu", vrsta: "Po vrsti obiska", odprti: "Neopravljeni najprej" };
 
-let visits = [], shifts = {}, sorts = {}, settings = { nav: "google", big: false };
+// [mesec-dan ali odmik od velike noci, ime, dela prosto, od leta]
+const HOLIDAYS = [
+  ["01-01", "Novo leto", true], ["01-02", "Novo leto", true],
+  ["02-08", "Prešernov dan", true],
+  [0, "Velika noč", true], [1, "Velikonočni ponedeljek", true],
+  ["04-27", "Dan upora proti okupatorju", true],
+  ["05-01", "Praznik dela", true], ["05-02", "Praznik dela", true],
+  [49, "Binkošti", true],
+  ["06-25", "Dan državnosti", true],
+  ["08-15", "Marijino vnebovzetje", true],
+  ["10-31", "Dan reformacije", true],
+  ["11-01", "Dan spomina na mrtve (vsi sveti)", true],
+  ["12-25", "Božič", true], ["12-26", "Dan samostojnosti in enotnosti (štefanovo)", true],
+
+  ["06-08", "Dan Primoža Trubarja"],
+  ["08-07", "Dan Triglava", false, 2027],
+  ["08-17", "Združitev prekmurskih Slovencev z matičnim narodom"],
+  ["09-15", "Vrnitev Primorske k matični domovini"],
+  ["09-23", "Dan slovenskega športa"],
+  ["10-25", "Dan suverenosti"],
+  ["11-10", "Dan znanosti"],
+  ["11-23", "Dan Rudolfa Maistra"],
+
+  ["01-06", "Sveti trije kralji"], ["02-02", "Svečnica"],
+  [-46, "Pepelnica"], [-7, "Cvetna nedelja"], [-3, "Veliki četrtek"], [-2, "Veliki petek"], [-1, "Velika sobota"],
+  [39, "Vnebohod"], [50, "Binkoštni ponedeljek"], [60, "Telovo"],
+  ["09-08", "Mali šmaren"], ["11-02", "Verne duše"], ["12-08", "Brezmadežno spočetje"],
+];
+
+let visits = [], shifts = {}, sorts = {}, settings;
 let sel, view;          // izbran dan in dan, okoli katerega je prikazan koledar (oba yyyy-mm-dd)
 let calOpen = false;    // cel mesec ali samo en teden
+let page = "koledar", period = "dan", statDay;   // stran in obdobje statistike okoli dneva statDay
 let query = "";
 let editingId = null;
 let ordering = false;
 
+// Podatkov, ki jih ne znamo prebrati, nikoli ne prepisemo: write jih do ponovnega branja zavrne.
+const unreadable = new Set();
 function read(key, fallback) {
-  try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; }
+  unreadable.delete(key);
+  try {
+    const v = JSON.parse(localStorage.getItem(key));
+    if (v === null) return fallback;
+    if (typeof v === typeof fallback && Array.isArray(v) === Array.isArray(fallback)) return v;
+  } catch (e) { /* neveljaven zapis, obravnavan spodaj */ }
+  unreadable.add(key);
+  return fallback;
 }
 function write(key, val) {
-  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { alert("Shranjevanje ni uspelo."); }
+  try {
+    if (unreadable.has(key)) throw 0;
+    localStorage.setItem(key, JSON.stringify(val));
+    return true;
+  } catch (e) {
+    loadData();       // na zaslonu naj bo to, kar je res shranjeno
+    alert("Shranjevanje ni uspelo. Prej shranjeni podatki so ostali nespremenjeni.");
+    return false;
+  }
+}
+function loadData() {
+  visits = read(K_VISITS, []);
+  shifts = read(K_SHIFTS, {});
+  sorts = read(K_SORTS, {});
+  calOpen = read(K_CAL, false);
+  settings = { nav: "google", big: false, ...read(K_SET, {}) };
 }
 const z2 = n => String(n).padStart(2, "0");
 const iso = d => d.getFullYear() + "-" + z2(d.getMonth() + 1) + "-" + z2(d.getDate());
@@ -341,15 +446,18 @@ function splitTown(v) {
   const kraj = v.kraj || "", code = (kraj.match(/\b\d{4}\b/) || [""])[0];
   return { code, town: kraj.replace(code, "").replace(/^[\s,]+|[\s,]+$/g, "").toLowerCase() };
 }
+function splitStreet(v) {
+  const full = [v.ulica, v.hisna].filter(Boolean).join(" ").trim();
+  const [, street, number] = full.match(/^(.*?)\s*(\d+\s*\p{L}?)$/u) || [null, full, ""];
+  return { street, number: number.replace(/\s/g, "") };
+}
 // Samo razvrscanje po zapisanem naslovu; naslovi pacientov ne gredo nikamor.
 function sortByAddress(list) {
   const codes = {};
   for (const v of visits) { const { code, town } = splitTown(v); if (code) codes[town] = codes[town] || code; }
   const keys = new Map(list.map(v => {
     const { code, town } = splitTown(v);
-    const full = [v.ulica, v.hisna].filter(Boolean).join(" ").trim();
-    const [, street, number] = full.match(/^(.*?)\s*(\d+\s*\p{L}?)$/u) || [null, full, ""];
-    return [v, { none: !hasAddr(v), code: code || codes[town] || "", town, street, number: number.replace(/\s/g, "") }];
+    return [v, { none: !hasAddr(v), code: code || codes[town] || "", town, ...splitStreet(v) }];
   }));
   return list.sort((v, w) => {
     const a = keys.get(v), b = keys.get(w);
@@ -430,11 +538,37 @@ function moveVisit(from, to) {
 const addDays = (day, n) => { const d = parse(day); d.setDate(d.getDate() + n); return iso(d); };
 const weekStart = day => addDays(day, -((parse(day).getDay() + 6) % 7));   // ponedeljek
 
+// gregorijanska velika noc (Meeus/Jones/Butcher)
+function easter(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100;
+  const h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+  const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - c % 4) % 7;
+  const n = h + l - 7 * Math.floor((a + 11 * h + 22 * l) / 451) + 114;
+  return y + "-" + z2(Math.floor(n / 31)) + "-" + z2(n % 31 + 1);
+}
+const holidayYears = {};
+function holidayOn(day) {
+  const y = parse(day).getFullYear();
+  if (!holidayYears[y]) {
+    const sunday = easter(y), byDay = holidayYears[y] = {};
+    for (const [when, name, free = false, since = 0] of HOLIDAYS) {
+      if (y < since) continue;
+      const key = typeof when === "number" ? addDays(sunday, when) : y + "-" + when;
+      const h = byDay[key] = byDay[key] || { names: [], free: false };
+      h.names.push(name);
+      h.free = h.free || free;
+    }
+  }
+  return holidayYears[y][day];
+}
+const holidayText = h => h.names.join(" in ") + " – " + (h.free ? "dela prost dan" : "ni dela prost dan");
+
 function dayCell(key, list) {
-  const sh = shifts[key];
+  const sh = shifts[key], hol = holidayOn(key);
+  const label = [dayLabel(key), hol && holidayText(hol), sh && "status: " + (SHIFTS[sh] || OLD_SHIFTS[sh]), list.length && "obiskov: " + list.length].filter(Boolean).join(", ");
   const dots = list.slice(0, 4).map(v => '<i class="' + (v.opravljeno ? "all" : "") + '"></i>').join("");
-  return '<button class="day' + (key === sel ? " sel" : "") + (key === iso(new Date()) ? " today" : "") + '" data-day="' + key + '">' +
-    '<span class="n">' + parse(key).getDate() + "</span>" +
+  return '<button class="day' + (key === sel ? " sel" : "") + (key === iso(new Date()) ? " today" : "") + '" data-day="' + key + '" aria-label="' + esc(label) + '">' +
+    '<span class="n' + (hol ? (hol.free ? " free" : " hol") : "") + '">' + parse(key).getDate() + "</span>" +
     (sh ? '<span class="badge ' + sh + '">' + SHIFT_BADGE[sh] + "</span>" : "") +
     '<span class="dots">' + dots + "</span></button>";
 }
@@ -458,6 +592,7 @@ function calendarHtml() {
     '<button class="today" data-today="1">Danes</button>' +
     '<button data-cal="1" aria-label="Naslednji ' + unit + '">' + icon("desno") + "</button>" +
     '</div><div class="grid" id="dnevi">' + ["P", "T", "S", "Č", "P", "S", "N"].map(w => '<div class="wd">' + w + "</div>").join("") + cells + "</div>" +
+    (calOpen ? '<p class="legend"><span><b class="free">1</b>dela prost dan</span><span><b class="hol">1</b>drug praznik</span></p>' : "") +
     '<button class="calhandle" aria-expanded="' + calOpen + '" aria-controls="dnevi" aria-label="' + (calOpen ? "Skrči koledar na teden" : "Razširi koledar na mesec") + '">' + icon(calOpen ? "zlozi" : "razpri") + "</button></section>";
 }
 function setCalendar(open) {
@@ -477,13 +612,14 @@ function shiftHtml(sh = "") {
 }
 
 function dayHtml() {
-  const list = dayList(sel);
+  const list = dayList(sel), hol = holidayOn(sel);
   const done = list.filter(v => v.opravljeno).length;
   const next = list.find(v => !v.opravljeno);
   return '<div class="dayhead">' +
     '<button data-step="-1" aria-label="Prejšnji dan">' + icon("levo") + "</button>" +
     "<h2>" + esc(dayLabel(sel)) + "</h2>" +
     '<button data-step="1" aria-label="Naslednji dan">' + icon("desno") + "</button></div>" +
+    (hol ? '<p class="holiday' + (hol.free ? " free" : "") + '">' + holidayText(hol) + "</p>" : "") +
     shiftHtml(shifts[sel]) +
     (list.length ? '<p class="summary">Obiskov: ' + list.length + " · opravljenih: " + done + "</p>" +
         (ordering ? orderHtml(list)
@@ -503,8 +639,100 @@ function searchHtml() {
   return html;
 }
 
+const PERIODS = { dan: "Dan", teden: "Teden", mesec: "Mesec", leto: "Leto" };
+const pluralRule = new Intl.PluralRules("sl");
+const plural = (n, one, two, few, other) => n + " " + ({ one, two, few }[pluralRule.select(n)] || other);
+const visitCount = n => plural(n, "obisk", "obiska", "obiski", "obiskov");
+const dayCount = n => plural(n, "dan", "dneva", "dnevi", "dni");
+
+function periodRange() {
+  const d = parse(statDay), y = d.getFullYear(), m = d.getMonth();
+  switch (period) {
+    case "teden": return [weekStart(statDay), addDays(weekStart(statDay), 6)];
+    case "mesec": return [iso(new Date(y, m, 1)), iso(new Date(y, m + 1, 0))];
+    case "leto": return [y + "-01-01", y + "-12-31"];
+    default: return [statDay, statDay];
+  }
+}
+function movePeriod(n) {
+  const d = parse(statDay), y = d.getFullYear(), m = d.getMonth();
+  if (period === "leto") statDay = iso(new Date(y + n, 0, 1));
+  else if (period === "mesec") statDay = iso(new Date(y, m + n, 1));
+  else statDay = addDays(statDay, period === "teden" ? 7 * n : n);
+}
+function periodTitle(from, to) {
+  const a = parse(from), b = parse(to), y = b.getFullYear();
+  if (period === "leto") return String(y);
+  if (period === "mesec") return MONTHS[b.getMonth()].replace(/^./, c => c.toUpperCase()) + " " + y;
+  if (period === "dan") return dayLabel(from) + (y === new Date().getFullYear() ? "" : " " + y);
+  const start = a.getDate() + "." + (a.getMonth() === b.getMonth() ? "" : " " + MONTHS[a.getMonth()]) + (a.getFullYear() === y ? "" : " " + a.getFullYear());
+  return start + " – " + b.getDate() + ". " + MONTHS[b.getMonth()] + " " + y;
+}
+function countBy(list, keyOf) {
+  const counts = new Map();
+  for (const x of list) counts.set(keyOf(x), (counts.get(keyOf(x)) || 0) + 1);
+  return [...counts];
+}
+function periodStats(from, to) {
+  const inside = day => day >= from && day <= to;
+  const planned = visits.filter(v => inside(v.datum)), done = planned.filter(v => v.opravljeno);
+  const perDay = countBy(done, v => v.datum).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const shiftDays = Object.fromEntries(countBy(Object.keys(shifts).filter(inside), day => shifts[day]));
+  return {
+    planned: planned.length, done: done.length,
+    types: countBy(done, v => v.obisk || "").sort((a, b) => b[1] - a[1] || typeRank({ obisk: a[0] }) - typeRank({ obisk: b[0] }) || collator.compare(a[0], b[0])),
+    patients: distinctPatients(done).length, nameless: done.filter(v => !v.oseba).length,
+    workDays: perDay.length, busiest: perDay[0], busiestTies: perDay.filter(d => d[1] === perDay[0][1]).length - 1,
+    shiftDays, hours: Object.keys(SHIFT_LENGTH).reduce((sum, k) => sum + SHIFT_LENGTH[k] * (shiftDays[k] || 0), 0),
+  };
+}
+
+const rowHtml = (name, value, extra = "") => "<li><span>" + name + "</span><b>" + value + "</b>" + extra + "</li>";
+const panelHtml = (title, rows, after = "") => '<section class="panel"><h2>' + title + '</h2><ul class="rows">' + rows.join("") + "</ul>" + after + "</section>";
+
+function statsHtml() {
+  const [from, to] = periodRange(), s = periodStats(from, to), wide = period !== "dan";
+  let html = '<div class="periods" role="group" aria-label="Obdobje">' +
+    Object.keys(PERIODS).map(k => '<button data-period="' + k + '" aria-pressed="' + (k === period) + '">' + PERIODS[k] + "</button>").join("") + "</div>" +
+    '<div class="calhead range"><button data-stat-move="-1" aria-label="Prejšnje obdobje">' + icon("levo") + '</button><h2 class="title">' + periodTitle(from, to) + "</h2>" +
+    '<button class="today" data-stat-today="1">Danes</button><button data-stat-move="1" aria-label="Naslednje obdobje">' + icon("desno") + "</button></div>";
+
+  if (!s.planned) html += '<p class="empty">V tem obdobju ni vnesenih obiskov.</p>';
+  else html += '<section class="panel"><p class="total">Opravljeno ' + s.done + " od " + s.planned + "</p>" +
+    "<p>" + (s.done < s.planned ? "Neopravljeno: " + (s.planned - s.done) + ". " : "") + "Spodaj štejejo samo obiski, ki so označeni kot opravljeni.</p></section>";
+
+  if (s.done) {
+    html += panelHtml("Opravljeni obiski po vrsti", s.types.map(([type, n]) =>
+      rowHtml(type ? esc(type) : "Brez vrste", n, '<span class="bar" aria-hidden="true"><i style="width:' + 100 * n / s.types[0][1] + '%"></i></span>')));
+    const rows = [rowHtml("Različnih pacientov", s.patients, s.nameless ? "<small>Brez imena: " + visitCount(s.nameless) + ", ni všteto</small>" : "")];
+    if (wide) rows.push(
+      rowHtml("Povprečno na delovni dan", (s.done / s.workDays).toLocaleString("sl-SI", { maximumFractionDigits: 1 }),
+        "<small>Delovni dan je dan z vsaj enim opravljenim obiskom: " + dayCount(s.workDays) + "</small>"),
+      rowHtml("Največ obiskov v dnevu", s.busiest[1],
+        "<small>" + esc(dayLabel(s.busiest[0])) + (s.busiestTies ? " · enako še " + dayCount(s.busiestTies) : "") + "</small>"));
+    html += panelHtml("Pregled", rows);
+  }
+
+  const names = { ...SHIFTS, ...OLD_SHIFTS }, used = Object.keys(names).filter(k => s.shiftDays[k]);
+  if (wide && used.length) html += panelHtml("Dnevi po statusu",
+    used.map(k => rowHtml(names[k] + (OLD_SHIFTS[k] ? " (od prej)" : ""), dayCount(s.shiftDays[k]))),
+    s.hours ? "<p>Načrtovane ure po izmenah: <b>" + plural(s.hours, "ura", "uri", "ure", "ur") + "</b>. To niso zabeležene ure dela." +
+      (used.some(k => OLD_SHIFTS[k]) ? " Statusi od prej niso všteti." : "") + "</p>" : "");
+  return html;
+}
+
 function render() {
-  $("main").innerHTML = query.trim() ? searchHtml() : calendarHtml() + dayHtml();
+  const stats = page === "statistika";
+  $("main").innerHTML = (unreadable.size ? '<p class="alert" role="alert">Dela shranjenih podatkov ni mogoče prebrati. Nič ni izbrisano. Ne briši aplikacije, v nastavitvah shrani varnostno kopijo in jo pošlji Tobiju.</p>' : "") +
+    (query.trim() ? searchHtml() : stats ? statsHtml() : calendarHtml() + dayHtml());
+  $("add").hidden = stats;
+  for (const b of $("tabs").children) b.setAttribute("aria-current", b.dataset.page === page ? "page" : "false");
+}
+function openPage(name) {
+  if (name === "statistika" && page !== name) { period = "dan"; statDay = sel; }
+  page = name;
+  query = ""; $("iskanje").value = "";
+  render(); window.scrollTo(0, 0);
 }
 
 function fillTypes(current) {
@@ -515,9 +743,99 @@ function fillSuggestions() {
   const uniq = k => [...new Set(visits.map(v => v[k]).filter(Boolean))].sort();
   const opts = k => uniq(k).map(x => '<option value="' + esc(x) + '">').join("");
   $("zdravniki").innerHTML = opts("zdravnik");
-  $("kraji").innerHTML = opts("kraj");
+  $("kraj").innerHTML = '<option value="">Ni izbrano</option>' +
+    [...new Set([...TOWNS, ...uniq("kraj")])].map(t => '<option value="' + esc(t) + '">' + esc(t) + "</option>").join("") +
+    '<option value="' + OTHER_TOWN + '">Drug kraj…</option>';
 }
+function setTown(town) {
+  $("kraj").value = town;
+  $("krajDrug").value = "";
+  $("krajDrug").hidden = true;
+}
+
+// predlogi iz obiskov, shranjenih v tem telefonu
+const fold = s => (s || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+const newestFirst = () => [...visits].reverse().sort((a, b) => b.datum.localeCompare(a.datum));
+function matches(text, typed) {
+  const words = fold(text).split(/[\s,.-]+/);
+  return fold(typed).split(/\s+/).every(t => words.some(w => w.startsWith(t)));
+}
+function uniqueBy(list, keyOf) {
+  const seen = new Set();
+  return list.filter(x => { const k = keyOf(x); return !seen.has(k) && seen.add(k); });
+}
+// Ista oseba = isto ime in naslov. Obisk brez naslova pripisemo osebi z istim imenom, obiskov brez imena ne stejemo.
+function distinctPatients(list) {
+  const named = list.filter(v => v.oseba);
+  const withAddr = new Set(named.filter(hasAddr).map(v => fold(v.oseba)));
+  const known = named.filter(v => hasAddr(v) || !withAddr.has(fold(v.oseba)));
+  return uniqueBy(known, v => fold([v.oseba, v.ulica, v.hisna, splitTown(v).town].filter(Boolean).join(" ")));
+}
+function patientOffers(typed) {
+  return distinctPatients(newestFirst().filter(v => matches(v.oseba, typed)))
+    .map(v => ({ title: v.oseba, detail: addrOf(v), pick: () => fillPatient(v) }));
+}
+function streetOffers(typed) {
+  const found = newestFirst().filter(v => v.ulica)
+    .map(v => ({ street: splitStreet({ ulica: v.ulica }).street, kraj: v.kraj, town: splitTown(v).town }))
+    .filter(x => x.street && matches(x.street, typed));
+  return uniqueBy(found, x => fold(x.street + " " + x.town))
+    .map(x => ({ title: x.street, detail: x.kraj, pick: () => fillStreet(x) }));
+}
+
+let loaded = {};       // vrednosti obrazca ob odprtju
+let filled = {};       // vrednosti, ki jih je vpisala aplikacija; teh ob novi izbiri ne pustimo pri napacni osebi
+function put(field, value = "", force = false) {
+  if (!value && !force && $(field).value !== filled[field]) return;
+  if (field === "kraj") setTown(value); else $(field).value = value;
+  filled[field] = value;
+}
+function fillPatient(v) {
+  put("oseba", v.oseba);
+  put("telefon", v.telefon);
+  put("zdravnik", v.zdravnik);
+  for (const f of ["ulica", "hisna", "kraj"]) put(f, v[f], hasAddr(v));
+  $("oseba").blur();
+}
+function fillStreet({ street, kraj }) {
+  put("ulica", street);
+  put("hisna");
+  if (kraj) put("kraj", kraj);
+  $("hisna").focus();
+}
+
+const OFFERS = { oseba: ["predlogiOseb", patientOffers], ulica: ["predlogiUlic", streetOffers] };
+function closeOffers() { for (const [box] of Object.values(OFFERS)) $(box).replaceChildren(); }
+function showOffers(field) {
+  const [box, find] = OFFERS[field], typed = $(field).value;
+  const offers = fold(typed).length < 2 ? [] : find(typed).slice(0, 5);
+  $(box).replaceChildren(...offers.map(o => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = esc(o.title) + (o.detail ? "<small>" + esc(o.detail) + "</small>" : "");
+    b.onclick = () => { closeOffers(); o.pick(); };
+    return b;
+  }));
+  if (!offers.length) return;
+  // tipkovnica na iPhonu zmanjsa samo visualViewport
+  const top = visualViewport.offsetTop, hiddenPart = $(box).getBoundingClientRect().bottom + 8 - (top + visualViewport.height);
+  const room = $(field).getBoundingClientRect().top - top - 40;
+  if (hiddenPart > 0 && room > 0) $("form").scrollTop += Math.min(hiddenPart, room);
+}
+for (const f in OFFERS) $(f).addEventListener("input", () => showOffers(f));
+$("form").addEventListener("focusin", e => { if (!(e.target.id in OFFERS) && !e.target.closest(".offers")) closeOffers(); });
+$("oseba").addEventListener("focus", () => $("predlogiUlic").replaceChildren());
+$("ulica").addEventListener("focus", () => $("predlogiOseb").replaceChildren());
+$("kraj").onchange = () => {
+  $("krajDrug").hidden = $("kraj").value !== OTHER_TOWN;
+  if (!$("krajDrug").hidden) $("krajDrug").focus();
+};
 const FIELDS = ["oseba", "telefon", "obisk", "diagnoza", "zdravnik", "ulica", "hisna", "kraj", "datum", "ura", "opomba"];
+function formData() {
+  const data = Object.fromEntries(FIELDS.map(f => [f, $(f).value.trim()]));
+  data.kraj = $("kraj").value === OTHER_TOWN ? $("krajDrug").value.trim() : $("kraj").value;
+  return data;
+}
 function openForm(id) {
   editingId = id || null;
   const v = visits.find(x => x.id === id);
@@ -525,36 +843,41 @@ function openForm(id) {
   fillTypes(v && v.obisk);
   $("formTitle").textContent = v ? "Uredi obisk" : "Nov obisk";
   for (const f of FIELDS) $(f).value = v ? (v[f] || "") : "";
-  if (!v) { $("datum").value = sel; $("kraj").value = read("obiski-zadnji-kraj", "Kamnik"); }
+  setTown(v ? v.kraj || "" : TOWNS[0]);
+  if (!v) $("datum").value = sel;
+  loaded = formData();
+  filled = v ? { ...loaded } : {};
+  closeOffers();
   // samo za starejse vnose, ki ju ze imajo
   $("diagnozaPolje").hidden = !(v && v.diagnoza);
   $("uraPolje").hidden = !(v && v.ura);
   $("del").hidden = !v;
   $("bg").classList.add("open");
+  $("form").scrollTop = 0;
 }
 const closeForm = () => $("bg").classList.remove("open");
 
 function setDay(s) {
+  page = "koledar";
   ordering = false;
   sel = view = s;
 }
 
+$("tabs").addEventListener("click", e => { const b = e.target.closest("[data-page]"); if (b) openPage(b.dataset.page); });
 $("add").onclick = () => openForm();
 $("cancel").onclick = closeForm;
 $("bg").addEventListener("click", e => { if (e.target === $("bg")) closeForm(); });
 $("form").addEventListener("submit", e => {
   e.preventDefault();
-  const data = {};
-  for (const f of FIELDS) data[f] = $(f).value.trim();
+  const data = formData();
   const v = visits.find(x => x.id === editingId);
   data.datum = data.datum || (v ? v.datum : sel);
   if (v) {
     if (v.datum !== data.datum) delete v.vrstniRed;
-    Object.assign(v, data);
+    for (const f of FIELDS) if (data[f] !== loaded[f]) v[f] = data[f];
   }
   else visits.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), opravljeno: false, ...data });
-  if (data.kraj) write("obiski-zadnji-kraj", data.kraj);
-  write(K_VISITS, visits);
+  if (!write(K_VISITS, visits)) return;
   closeForm();
   query = ""; $("iskanje").value = "";
   setDay(data.datum); render();
@@ -577,6 +900,9 @@ $("main").addEventListener("click", e => {
     render(); return;
   }
   if (t.closest(".calhandle")) { setCalendar(!calOpen); return; }
+  if ((el = t.closest("[data-period]"))) { period = el.dataset.period; render(); return; }
+  if ((el = t.closest("[data-stat-move]"))) { movePeriod(Number(el.dataset.statMove)); render(); return; }
+  if (t.closest("[data-stat-today]")) { statDay = iso(new Date()); render(); return; }
   if (t.closest("[data-today]")) { setDay(iso(new Date())); render(); return; }
   if ((el = t.closest("[data-step]"))) { setDay(addDays(sel, Number(el.dataset.step))); render(); return; }
   if ((el = t.closest("[data-order]"))) { ordering = el.dataset.order === "1"; render(); return; }
@@ -639,7 +965,7 @@ function lift() {
   drag.frame = requestAnimationFrame(follow);
 }
 function follow() {
-  const topEdge = document.querySelector("header").offsetHeight + EDGE, bottomEdge = innerHeight - EDGE;
+  const topEdge = document.querySelector("header").offsetHeight + EDGE, bottomEdge = $("tabs").getBoundingClientRect().top - EDGE;
   const over = drag.y < topEdge ? drag.y - topEdge : Math.max(0, drag.y - bottomEdge);
   if (over) scrollBy(0, Math.max(-14, Math.min(14, over / 5)));
   const { boxes, from, step } = drag, own = boxes[from];
@@ -715,7 +1041,7 @@ $("navapp").onchange = e => { settings.nav = e.target.value; write(K_SET, settin
 $("velikost").onchange = e => { settings.big = e.target.value === "big"; write(K_SET, settings); applySettings(); };
 
 $("export").onclick = () => {
-  const blob = new Blob([JSON.stringify({ visits, shifts, sorts }, null, 2)], { type: "application/json" });
+  const blob = new Blob([JSON.stringify({ visits, shifts, sorts, ...(unreadable.size && { neprebrano: Object.fromEntries([...unreadable].map(k => [k, localStorage.getItem(k)])) }) }, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob); a.download = "obiski-" + iso(new Date()) + ".json";
   document.body.appendChild(a); a.click(); a.remove();
@@ -730,13 +1056,14 @@ $("import").onclick = () => {
       if (!Array.isArray(vs)) throw 0;
       if (!confirm("Zamenjam trenutne obiske (" + visits.length + ") s kopijo (" + vs.length + ")?")) return;
       visits = vs; shifts = (!Array.isArray(data) && data.shifts) || {}; sorts = data.sorts || {};
-      write(K_VISITS, visits); write(K_SHIFTS, shifts); write(K_SORTS, sorts); render();
+      if (write(K_VISITS, visits) && write(K_SHIFTS, shifts)) write(K_SORTS, sorts);
+      render();
     } catch (e) { alert("Datoteka ni veljavna kopija."); }
   };
   inp.click();
 };
 
-visits = read(K_VISITS, []); shifts = read(K_SHIFTS, {}); sorts = read(K_SORTS, {}); calOpen = read(K_CAL, false); settings = Object.assign(settings, read(K_SET, {}));
+loadData();
 setDay(iso(new Date())); applySettings(); render();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
