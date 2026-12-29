@@ -7,59 +7,49 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Obiski">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f6f5">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101615">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfcfb">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131615">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Obiski</title>
 <style>
 :root {
   color-scheme: light dark;
-  --bg: #f3f6f5;
+  --bg: #fbfcfb;
   --card: #ffffff;
-  --text: #16211f;
-  --muted: #566661;
-  --line: #e1e8e6;
-  --field: #87968f;
+  --raised: #eff2f1;
+  --text: #18211f;
+  --muted: #586561;
+  --line: #dfe5e3;
+  --field: #87938f;
   --accent: #1f7a6d;
   --accent-text: #ffffff;
-  --accent-soft: #e4f1ee;
   --accent-ink: #17655a;
-  --done: #64746f;
   --danger: #b3261e;
-  --lift: 0 1px 2px rgba(0,0,0,.05);
-  --sh-d: #8a5a00; --sh-d-bg: #fdecc4;
-  --sh-c: #1b4f9c; --sh-c-bg: #dbe8fb;
-  --sh-s: #0f5f6b; --sh-s-bg: #d2edf1;
-  --sh-o: #256b2c; --sh-o-bg: #d9f0d8;
-  --sh-b: #6a3d9a; --sh-b-bg: #ebdff8;
+  --sh-d: #855600; --sh-c: #1b4f9c; --sh-s: #0f5f6b; --sh-o: #256b2c; --sh-b: #6a3d9a;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23586561' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --ease: cubic-bezier(.22, 1, .36, 1);
   --tabs: calc(max(56px, 3.1rem) + env(safe-area-inset-bottom));
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #101615;
-    --card: #1a2321;
-    --text: #e8f0ee;
-    --muted: #9fb2ad;
-    --line: #2a3835;
-    --field: #63756f;
+    --bg: #131615;
+    --card: #1b1f1e;
+    --raised: #242a28;
+    --text: #e9efed;
+    --muted: #a2b0ac;
+    --line: #2c3331;
+    --field: #6b7974;
     --accent: #3fb3a2;
     --accent-text: #08201c;
-    --accent-soft: #1d3a36;
     --accent-ink: #7fd3c6;
-    --done: #8a9d97;
     --danger: #f2877f;
-    --lift: none;
-    --sh-d: #f4c566; --sh-d-bg: #3d3010;
-    --sh-c: #8fb8f2; --sh-c-bg: #172b49;
-    --sh-s: #86d3df; --sh-s-bg: #11373e;
-    --sh-o: #93d596; --sh-o-bg: #183a1c;
-    --sh-b: #cdaef0; --sh-b-bg: #35204d;
+    --sh-d: #f4c566; --sh-c: #8fb8f2; --sh-s: #86d3df; --sh-o: #93d596; --sh-b: #cdaef0;
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a2b0ac' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   }
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html { font-size: 17px; -webkit-text-size-adjust: 100%; }
+html { font-size: 17px; -webkit-text-size-adjust: 100%; background: var(--bg); }
 html.big { font-size: 21px; }
 html, body { margin: 0; }
 body {
@@ -67,34 +57,35 @@ body {
   font: 1rem/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   padding-bottom: calc(96px + var(--tabs));
 }
-button, a { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
-button { font: inherit; color: inherit; transition: background-color .15s var(--ease), transform .15s var(--ease); }
+button, a { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+button { font: inherit; color: inherit; border: 0; border-radius: 8px; background: none; padding: 0; transition: background-color .15s var(--ease), transform .15s var(--ease); }
 button:active, a.nav:active, a.tel:active { transform: scale(.97); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.ic { display: block; flex: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ic { display: block; flex: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 header {
   position: sticky; top: 0; z-index: 5; background: var(--bg);
-  padding: calc(8px + env(safe-area-inset-top)) 16px 8px; border-bottom: 1px solid var(--line);
+  padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
 }
 .top { display: flex; align-items: center; gap: 12px; }
 .top h1 { margin: 0; font-size: 1.3rem; font-weight: 600; flex: none; }
-.top input { flex: 1; min-width: 0; padding: 10px 12px; }
-.gear, .calhead button, .dayhead button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); padding: 0; }
-main { padding: 12px 16px; }
+.top input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 12px; border-color: transparent; background: var(--raised); }
+.gear, .calhead button, .dayhead button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; color: var(--muted); }
+.gear { margin-right: -12px; }
+main { padding: 4px 16px 12px; }
 
 /* koledar */
-.cal { background: var(--card); border-radius: 16px; padding: 8px; box-shadow: var(--lift); }
-.calhead { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
-.calhead .title { flex: 1; padding-left: 8px; font-weight: 600; font-size: 1.1rem; }
+.cal { padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+.calhead { display: flex; align-items: center; gap: 4px; margin: 0 -12px 4px; }
+.calhead .title { flex: 1; font-weight: 600; font-size: 1.1rem; }
 .calhead button.today { width: auto; padding: 0 12px; font-size: .9rem; font-weight: 600; color: var(--accent-ink); }
 .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .wd { text-align: center; font-size: .75rem; color: var(--muted); padding: 4px 0; }
 .day {
-  position: relative; height: 3.1rem; border-radius: 8px; border: 0; line-height: 1.1;
-  background: transparent; padding: 4px 0 0; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  position: relative; height: 3.1rem; line-height: 1.1;
+  padding: 4px 0 0; display: flex; flex-direction: column; align-items: center; gap: 2px;
 }
 .day.sel { background: var(--accent); color: var(--accent-text); }
-.day.today:not(.sel) { background: var(--accent-soft); color: var(--accent-ink); }
+.day.today:not(.sel) { background: var(--raised); color: var(--accent-ink); }
 .day.blank { visibility: hidden; }
 .day .n, .legend b { font-weight: 500; font-size: .95rem; font-variant-numeric: tabular-nums; padding: 0 2px; border-bottom: 2px solid transparent; }
 .day.sel .n, .day.today .n { font-weight: 600; }
@@ -105,60 +96,53 @@ main { padding: 12px 16px; }
 .day.sel .n.hol { border-bottom-color: currentColor; }
 .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 8px 0 0; color: var(--muted); font-size: .8rem; }
 .legend b { display: inline-block; line-height: 1.1; margin-right: 4px; }
-.holiday { margin: -4px 0 8px; text-align: center; font-size: .9rem; color: var(--muted); text-wrap: balance; }
+.holiday { margin: -8px 0 12px; font-size: .9rem; color: var(--muted); text-wrap: balance; }
 .holiday.free { color: var(--danger); font-weight: 600; }
-.badge { font-size: .65rem; font-weight: 600; border-radius: 4px; padding: 0 4px; line-height: 1.3; }
-.badge.d { color: var(--sh-d); background: var(--sh-d-bg); }
-.badge.c { color: var(--sh-c); background: var(--sh-c-bg); }
-.badge.s { color: var(--sh-s); background: var(--sh-s-bg); }
-.badge.p, .badge.z { color: var(--text); background: var(--line); }
-.badge.o { color: var(--sh-o); background: var(--sh-o-bg); }
-.badge.b { color: var(--sh-b); background: var(--sh-b-bg); }
-.calhandle { display: grid; place-items: center; width: 100%; height: 44px; margin-bottom: -8px; border: 0; background: none; color: var(--muted); padding: 0; touch-action: none; }
+.badge { font-size: .7rem; font-weight: 700; line-height: 1.2; color: var(--muted); }
+.d { color: var(--sh-d); } .c { color: var(--sh-c); } .s { color: var(--sh-s); } .o { color: var(--sh-o); } .b { color: var(--sh-b); }
+.day.sel .badge { color: inherit; }
+.calhandle { display: grid; place-items: center; width: 100%; height: 44px; color: var(--muted); touch-action: none; }
 .dots { display: flex; gap: 2px; height: 5px; }
 .dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
 .day.sel .dots i { background: var(--accent-text); }
 .dots i.all { opacity: .4; }
 
 /* izbran dan */
-.dayhead { display: flex; align-items: center; gap: 4px; margin: 12px 0 8px; }
-.dayhead h2 { flex: 1; margin: 0; font-size: 1.2rem; font-weight: 600; text-align: center; text-wrap: balance; }
-.shift { min-height: 48px; margin-bottom: 12px; padding: 8px 12px; font-weight: 600; }
-.shift.d { background: var(--sh-d-bg); color: var(--sh-d); }
-.shift.c { background: var(--sh-c-bg); color: var(--sh-c); }
-.shift.o { background: var(--sh-o-bg); color: var(--sh-o); }
-.shift.b { background: var(--sh-b-bg); color: var(--sh-b); }
-.shift.s { background: var(--sh-s-bg); color: var(--sh-s); }
-.shift.p, .shift.z { background: var(--line); }
-.shift option { background: var(--card); color: var(--text); }
-.summary { color: var(--muted); font-size: .9rem; margin: 0 0 8px; font-variant-numeric: tabular-nums; }
-.orderbar { display: flex; gap: 8px; margin-bottom: 12px; }
-.orderbar button { flex: 1; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-weight: 500; font-size: .9rem; }
-.orderbar button.finish { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
-.sortbar { display: flex; gap: 8px; }
-.sortbar select { flex: 1; min-width: 0; }
-.sortbar select, .sortbar button { min-height: 48px; padding: 8px 12px; border-radius: 10px; }
-.sortbar button { flex: 1; border: 1px solid var(--line); background: var(--card); font-weight: 500; font-size: .9rem; }
-.orderhint { color: var(--muted); font-size: .85rem; margin: 8px 0 12px; }
+.dayhead { display: flex; align-items: center; margin: 12px -12px 4px 0; }
+.dayhead h2 { flex: 1; order: -1; margin: 0; font-size: 1.3rem; font-weight: 600; line-height: 1.2; text-wrap: balance; }
+.shift { min-height: 48px; margin-bottom: 12px; border-color: transparent; background-color: var(--raised); font-weight: 600; }
+.shift option { color: var(--text); }
+.summary { color: var(--muted); font-size: .9rem; margin: 0 0 4px; font-variant-numeric: tabular-nums; }
+.orderbar { margin: 8px 0; }
+.orderbar button { width: 100%; min-height: 48px; background: var(--accent); color: var(--accent-text); font-weight: 600; }
+.sortbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.sortbar select { flex: 0 1 auto; width: auto; min-width: 0; min-height: 44px; padding: 8px 28px 8px 0; border-color: transparent; background-color: transparent; background-position: right 4px center; font-weight: 600; }
+.sortbar button { min-height: 44px; color: var(--accent-ink); font-size: .95rem; font-weight: 500; text-align: right; }
+.orderhint { color: var(--muted); font-size: .85rem; margin: 0 0 12px; }
 [data-card] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-[data-card] a { -webkit-touch-callout: none; -webkit-user-drag: none; }
+[data-card] a { -webkit-user-drag: none; }
 .dragging [data-card] { transition: transform .18s var(--ease); }
-.dragging [data-card].lifted { position: relative; z-index: 4; transition: none; box-shadow: 0 8px 24px rgba(0,0,0,.28); outline: 2px solid var(--accent); }
-.orow { display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: 14px; box-shadow: var(--lift); padding: 8px 8px 8px 12px; margin-bottom: 8px; }
-.orow .pos { flex: none; width: 1.6rem; font-weight: 600; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.dragging [data-card].lifted { position: relative; z-index: 4; transition: none; border-radius: 12px; background: var(--card); box-shadow: 0 8px 24px rgba(0,0,0,.24); outline: 2px solid var(--accent); }
+.orow { display: flex; align-items: center; gap: 4px; padding: 8px 0; border-bottom: 1px solid var(--line); background: var(--bg); }
+.orow .pos { flex: none; width: 1.6rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
 .orow .main > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.orow button { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 10px; border: 0; background: var(--accent-soft); color: var(--accent-ink); padding: 0; }
+.orow button { display: grid; place-items: center; flex: none; width: 48px; height: 48px; color: var(--accent-ink); }
 .orow button:disabled { opacity: .3; }
 
-/* obiski */
-.visit { background: var(--card); border-radius: 16px; box-shadow: var(--lift); padding: 12px; margin-bottom: 12px; }
-.visit.done .who, .visit.done .what { color: var(--done); text-decoration: line-through; text-decoration-thickness: 1px; }
+/* obiski; dan je ena pot, zato kroge povezuje crta */
+.visit { position: relative; padding: 12px 0; background: var(--bg); }
+.route .visit::before { content: ""; position: absolute; left: 15px; top: 0; bottom: 0; width: 2px; background: var(--line); }
+.route .visit:first-child::before { top: 28px; }
+.route .visit:last-child::before { bottom: calc(100% - 28px); }
+.dragging .visit::before { display: none; }
+.visit.done .who, .visit.done .what { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
 .visit.done .who { font-weight: 500; }
-.visit.done .time { color: var(--done); }
-.row1 { display: flex; align-items: flex-start; gap: 8px; }
-.check { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -6px 0 -6px -4px; border: 0; background: none; color: var(--accent-text); padding: 0; }
-.check .ring { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--accent); }
-.visit.done .ring { background: var(--accent); }
+.visit.done .time { color: var(--muted); }
+.row1 { display: flex; align-items: flex-start; gap: 6px; }
+.check { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -6px 0 -6px -6px; color: var(--accent-text); }
+.check .ring { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--field); background: var(--bg); }
+.visit.next .ring { border-color: var(--accent); }
+.visit.done .ring { border-color: var(--accent); background: var(--accent); }
 .main { flex: 1; min-width: 0; padding-top: 3px; overflow-wrap: anywhere; }
 .time { font-weight: 600; font-size: 1.08rem; color: var(--accent-ink); font-variant-numeric: tabular-nums; margin-right: 4px; }
 .who { font-weight: 600; font-size: 1.08rem; }
@@ -166,59 +150,72 @@ main { padding: 12px 16px; }
 .what { font-size: .95rem; }
 .meta, .note { color: var(--muted); font-size: .9rem; margin-top: 4px; }
 .note { white-space: pre-wrap; }
-.edit { flex: none; min-width: 44px; min-height: 44px; margin: -6px -4px -6px 0; border: 0; background: none; color: var(--muted); font-size: .9rem; padding: 0 4px; }
-.links { display: flex; gap: 8px; margin-top: 12px; }
-a.nav, a.tel { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 14px; border-radius: 10px; text-decoration: none; font-weight: 500; background: var(--accent-soft); color: var(--accent-ink); }
+.edit { flex: none; min-width: 44px; min-height: 44px; margin: -6px 0; color: var(--muted); font-size: .9rem; text-align: right; }
+.links { display: flex; align-items: center; gap: 8px; margin: 4px 0 0 44px; }
+a.nav, a.tel { display: flex; align-items: center; gap: 8px; min-height: 48px; border-radius: 8px; text-decoration: none; font-weight: 500; color: var(--accent-ink); }
 a.nav { flex: 1; min-width: 0; }
 a.nav .addr { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.visit.next a.nav { background: var(--accent); color: var(--accent-text); font-weight: 600; }
-.alert { margin: 0 0 12px; padding: 12px; border: 2px solid var(--danger); border-radius: 10px; background: var(--card); font-weight: 500; }
-.empty { text-align: center; color: var(--muted); margin: 28px 0; }
-.sdate { display: block; width: 100%; min-height: 44px; text-align: left; border: 0; background: none; margin: 12px 0 0; padding: 0; font-size: .95rem; color: var(--accent-ink); font-weight: 600; }
+a.tel { flex: none; justify-content: center; width: 48px; margin-right: -12px; }
+.visit.next .links { margin-top: 8px; }
+.visit.next a.nav { padding: 8px 14px; background: var(--accent); color: var(--accent-text); font-weight: 600; }
+.alert { margin: 0 0 12px; padding: 12px; border: 2px solid var(--danger); border-radius: 8px; font-weight: 500; }
+.empty { color: var(--muted); margin: 20px 0; }
+.sdate { display: block; width: 100%; min-height: 44px; text-align: left; margin-top: 16px; border-bottom: 1px solid var(--line); border-radius: 0; font-size: .95rem; color: var(--accent-ink); font-weight: 600; }
+.sdate:first-child { margin-top: 0; }
 .fab {
   position: fixed; right: 16px; bottom: calc(16px + var(--tabs)); z-index: 6;
   display: flex; align-items: center; gap: 8px; min-height: 56px;
-  background: var(--accent); color: var(--accent-text); border: 0; border-radius: 16px;
-  padding: 0 20px 0 16px; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,.18);
+  background: var(--accent); color: var(--accent-text); border-radius: 12px;
+  padding: 0 20px 0 16px; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,.16);
 }
 
 .fab[hidden] { display: none; }
-.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; height: var(--tabs); padding-bottom: env(safe-area-inset-bottom); background: var(--card); border-top: 1px solid var(--line); }
-.tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; border-top: 3px solid transparent; background: none; color: var(--muted); font-size: .8rem; font-weight: 500; padding: 0; }
-.tabs button[aria-current="page"] { color: var(--accent-ink); border-top-color: currentColor; font-weight: 700; }
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; height: var(--tabs); padding-bottom: env(safe-area-inset-bottom); background: var(--bg); border-top: 1px solid var(--line); }
+.tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--muted); font-size: .8rem; font-weight: 500; }
+.tabs button[aria-current="page"] { color: var(--accent-ink); font-weight: 700; }
+.tabs [aria-current="page"] .ic { stroke-width: 2.25; }
 
 /* statistika */
-.periods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 8px; }
-.periods button { min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-weight: 500; padding: 0; }
-.periods button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
-.range { margin-bottom: 12px; }
-.range h2 { margin: 0; line-height: 1.25; }
-.panel { background: var(--card); border-radius: 16px; box-shadow: var(--lift); padding: 16px; margin-bottom: 12px; }
-.panel h2 { margin: 0 0 8px; font-size: 1.05rem; font-weight: 600; }
+.periods { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 8px; padding: 2px; border-radius: 10px; background: var(--raised); }
+.periods button { min-height: 44px; font-weight: 500; color: var(--muted); }
+.periods button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); font-weight: 600; }
+.range { margin-bottom: 0; }
+.range h2 { margin: 0; line-height: 1.25; text-wrap: balance; }
+.quick { display: flex; gap: 24px; }
+.quick button { min-height: 44px; font-weight: 500; color: var(--muted); }
+.quick button[aria-pressed="true"] { color: var(--accent-ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.panel { padding: 20px 0 16px; }
+.panel + .panel { border-top: 1px solid var(--line); }
+.panel h2 { margin: 0 0 4px; font-size: 1.05rem; font-weight: 600; }
 .panel p { margin: 4px 0 0; color: var(--muted); font-size: .9rem; }
-.quick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-.quick button { min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-weight: 500; }
-.quick button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
 .rows { list-style: none; margin: 0; padding: 0; }
 .rows li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 8px 0; overflow-wrap: anywhere; }
-.rows li + li { border-top: 1px solid var(--line); }
 .rows b { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
 .rows small { grid-column: 1 / -1; color: var(--muted); font-size: .85rem; }
-.types h2 { font-size: 1.3rem; }
-.types li { align-items: center; font-size: 1.15rem; }
-.types b { font-size: 1.6rem; line-height: 1.1; }
-.bar { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--line); }
-.bar i { display: block; height: 100%; min-width: 8px; border-radius: 4px; background: var(--accent); }
+.types { padding-top: 12px; }
+.types h2 { margin-bottom: 8px; font-size: 1.6rem; }
+.types li { grid-template-columns: 6.5rem 1fr minmax(2rem, auto); align-items: center; font-size: 1.1rem; }
+.types b { grid-column: 3; font-size: 1.3rem; line-height: 1.2; }
+.bar { grid-area: 1 / 2; height: 6px; }
+.bar i { display: block; height: 100%; min-width: 6px; border-radius: 3px; background: var(--field); }
+.types li:first-child .bar i { background: var(--accent); }
 
 /* listi */
 .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 10; display: none; }
 .sheet-bg.open { display: block; }
-.sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 94%; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); border-radius: 20px 20px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 94%; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); border-radius: 16px 16px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); }
 .sheet-bg.open .sheet { animation: sheet .3s var(--ease); }
 @keyframes sheet { from { transform: translateY(12px); opacity: 0; } }
-.sheet h3 { margin: 0 0 4px; font-size: 1.25rem; font-weight: 600; }
+.sheet h3 { margin: 0 0 4px; font-size: 1.3rem; font-weight: 600; }
+.sheet h4 { margin: 0 0 4px; font-size: 1rem; font-weight: 600; }
 label { display: block; font-size: .85rem; color: var(--muted); margin: 12px 0 4px; }
-input, textarea, select { width: 100%; font: inherit; font-size: max(16px, 1rem); color: var(--text); background: var(--card); border: 1px solid var(--field); border-radius: 10px; padding: 12px; }
+label.group { margin-top: 24px; }
+div.group { margin-top: 12px; }
+input, textarea, select { width: 100%; font: inherit; font-size: max(16px, 1rem); color: var(--text); background-color: var(--card); border: 1px solid var(--field); border-radius: 8px; padding: 10px 12px; }
+select { -webkit-appearance: none; appearance: none; padding-right: 36px; background-image: var(--chevron); background-repeat: no-repeat; background-position: right 10px center; background-size: 1.1rem; text-overflow: ellipsis; }
+select.d { color: var(--sh-d); } select.c { color: var(--sh-c); } select.s { color: var(--sh-s); } select.o { color: var(--sh-o); } select.b { color: var(--sh-b); }
+input[type="date"], input[type="time"] { -webkit-appearance: none; appearance: none; min-height: calc(1.35rem + 22px); }
+::-webkit-date-and-time-value { text-align: left; }
 input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 ::placeholder { color: var(--muted); opacity: 1; }
 textarea { min-height: 72px; resize: vertical; }
@@ -226,18 +223,44 @@ textarea { min-height: 72px; resize: vertical; }
 .addr2 { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
 .two > div, .addr2 > div { min-width: 0; }
 #krajDrug { margin-top: 8px; }
-.offers { display: grid; margin-top: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.offers { display: grid; margin-top: 4px; border-radius: 8px; background: var(--raised); overflow: hidden; }
 .offers:empty { display: none; }
-.offers button { min-height: 48px; padding: 6px 12px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; overflow-wrap: anywhere; }
-.offers button:first-child { border-top: 0; }
+.offers button { min-height: 48px; padding: 6px 12px; border-radius: 0; text-align: left; overflow-wrap: anywhere; }
+.offers button + button { border-top: 1px solid var(--line); }
 .offers small { display: block; color: var(--muted); font-size: .85rem; }
-.actions { display: flex; gap: 8px; margin-top: 20px; }
-.actions button { flex: 1; min-height: 52px; padding: 12px 8px; border-radius: 10px; font-weight: 500; border: 1px solid var(--line); background: var(--card); }
-.actions .save { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; flex: 2; }
+.actions { display: flex; gap: 8px; margin-top: 24px; }
+.actions button { flex: 1; min-height: 52px; padding: 12px 8px; background: var(--raised); font-weight: 500; }
+.actions .save { background: var(--accent); color: var(--accent-text); font-weight: 600; flex: 2; }
 .actions .del { color: var(--danger); }
-.setbtns { display: grid; gap: 8px; margin-top: 20px; }
-.setbtns button { min-height: 52px; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-weight: 500; }
-.hint { color: var(--muted); font-size: .85rem; margin-top: 16px; }
+.set { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+.set button { display: block; min-height: 44px; color: var(--accent-ink); font-weight: 500; text-align: left; }
+.set p { margin: 0 0 4px; color: var(--muted); font-size: .9rem; }
+
+/* zaklep */
+html.lockopen { overflow: hidden; }
+html.lockopen body > :not(#lock), html.covered body > * { visibility: hidden; }
+#lock { position: fixed; inset: 0; z-index: 20; display: flex; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); padding: calc(24px + env(safe-area-inset-top)) 24px calc(16px + env(safe-area-inset-bottom)); }
+#lock[hidden] { display: none; }
+.lockbox { width: 100%; max-width: 22rem; margin: auto; }
+.lockbox h2 { margin: 0; font-size: 1.6rem; font-weight: 600; line-height: 1.2; outline: none; text-wrap: balance; }
+.lockbox p { margin: 12px 0 0; }
+.lockbox .locknote { min-height: 1.35em; color: var(--muted); }
+.lockbox .lockerror { min-height: 1.35em; color: var(--danger); font-weight: 500; }
+.lockdots { display: flex; justify-content: center; gap: 16px; margin: 24px 0 16px; }
+.lockdots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--field); }
+.lockdots i.on { border-color: var(--accent); background: var(--accent); }
+.keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.keys button { display: grid; place-items: center; min-height: 64px; font-size: 1.7rem; font-variant-numeric: tabular-nums; }
+.keys button:active { background: var(--raised); }
+.keys button[data-key="0"] { grid-column: 2; }
+.keys:disabled, #lock[aria-busy="true"] .keys { opacity: .35; }
+.lockcode { margin-top: 20px; padding: 16px; border-radius: 8px; background: var(--raised); font: 600 1.25rem/1.4 ui-monospace, Menlo, Consolas, monospace; text-align: center; -webkit-user-select: text; user-select: text; }
+.lockbox input { margin-top: 20px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.lockacts { display: grid; gap: 8px; margin-top: 24px; }
+.keys + .lockacts { gap: 0; margin-top: 12px; }
+.lockacts button { min-height: 48px; padding: 8px 12px; color: var(--accent-ink); font-weight: 500; }
+.lockacts .main-act { min-height: 52px; background: var(--accent); color: var(--accent-text); font-weight: 600; }
+.lockacts .del { color: var(--danger); }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -260,7 +283,7 @@ textarea { min-height: 72px; resize: vertical; }
 <header>
   <div class="top">
     <h1>Obiski</h1>
-    <input id="iskanje" type="search" placeholder="Išči osebo, naslov…" enterkeyhint="search">
+    <input id="iskanje" type="search" placeholder="Išči" aria-label="Išči osebo, naslov ali vrsto obiska" enterkeyhint="search">
     <button class="gear" id="gear" aria-label="Nastavitve"><svg class="ic" aria-hidden="true"><use href="#i-nastavitve"/></svg></button>
   </div>
 </header>
@@ -279,13 +302,13 @@ textarea { min-height: 72px; resize: vertical; }
     <div class="offers" id="predlogiOseb" role="group" aria-label="Prejšnje osebe"></div>
     <label for="telefon">Telefon</label>
     <input id="telefon" type="tel" inputmode="tel" autocomplete="off">
-    <label for="obisk">Vrsta obiska</label>
+    <label class="group" for="obisk">Vrsta obiska</label>
     <select id="obisk"></select>
     <div id="diagnozaPolje"><label for="diagnoza">Diagnoza</label><input id="diagnoza"></div>
     <label for="zdravnik">Zdravnik</label>
     <input id="zdravnik" list="zdravniki" autocapitalize="words">
     <datalist id="zdravniki"></datalist>
-    <div class="addr2">
+    <div class="addr2 group">
       <div><label for="ulica">Ulica</label><input id="ulica" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false"></div>
       <div><label for="hisna">Hišna št.</label><input id="hisna" autocapitalize="characters" autocomplete="off"></div>
     </div>
@@ -293,7 +316,7 @@ textarea { min-height: 72px; resize: vertical; }
     <label for="kraj">Kraj</label>
     <select id="kraj"></select>
     <input id="krajDrug" aria-label="Ime kraja" placeholder="Vpiši kraj" autocapitalize="words" autocomplete="off" hidden>
-    <div class="two">
+    <div class="two group">
       <div><label for="datum">Datum</label><input id="datum" type="date"></div>
       <div id="uraPolje"><label for="ura">Ura</label><input id="ura" type="time"></div>
     </div>
@@ -320,14 +343,23 @@ textarea { min-height: 72px; resize: vertical; }
       <option value="normal">Normalna</option>
       <option value="big">Velika</option>
     </select>
-    <div class="setbtns">
+    <section class="set">
+      <h4>Zaklep</h4>
+      <p id="lockState"></p>
+      <button id="lockSet"></button>
+    </section>
+    <section class="set">
+      <h4>Varnostna kopija</h4>
+      <p>Podatki so shranjeni samo v tem telefonu. Če zamenjaš telefon ali izbrišeš podatke Safarija, jih brez kopije ne dobiš nazaj.</p>
+      <p>Kopija vsebuje podatke pacientov in ni zaklenjena. Hrani jo tam, kjer je ne odpre nihče drug.</p>
       <button id="export">Shrani varnostno kopijo</button>
       <button id="import">Obnovi iz kopije</button>
-    </div>
-    <p class="hint">Podatki so shranjeni samo v tem telefonu. Če zamenjaš telefon ali izbrišeš podatke Safarija, jih brez kopije ne dobiš nazaj.</p>
-    <div class="actions"><button type="button" class="save" id="close2">Zapri</button></div>
+    </section>
+    <div class="actions"><button type="button" id="close2">Zapri</button></div>
   </div>
 </div>
+
+<section id="lock" role="dialog" aria-modal="true" aria-labelledby="lockTitle" hidden></section>
 
 <script>
 const K_VISITS = "obiski-v1", K_SHIFTS = "obiski-izmene", K_SET = "obiski-nastavitve", K_SORTS = "obiski-razvrstitev", K_CAL = "obiski-koledar";
@@ -504,7 +536,7 @@ function visitHtml(v, { next = false, movable = false } = {}) {
     (v.kraj && !hasAddr(v) ? '<div class="meta">' + esc(v.kraj) + "</div>" : "") +
     (v.opomba ? '<div class="note">' + esc(v.opomba) + "</div>" : "") +
     "</div>" +
-    '<button class="edit" data-edit="' + v.id + '">Uredi</button>' +
+    '<button class="edit" data-edit="' + v.id + '" aria-label="Uredi: ' + esc(nameOf(v)) + '">Uredi</button>' +
     "</div>" +
     (links ? '<div class="links">' + links + "</div>" : "") +
     "</div>";
@@ -628,7 +660,7 @@ function dayHtml() {
     shiftHtml(shifts[sel]) +
     (list.length ? '<p class="summary">Obiskov: ' + list.length + " · opravljenih: " + done + "</p>" +
         (ordering ? orderHtml(list)
-          : (list.length > 1 ? sortHtml() : "") + list.map(v => visitHtml(v, { next: v === next, movable: list.length > 1 })).join(""))
+          : (list.length > 1 ? sortHtml() : "") + '<div class="route">' + list.map(v => visitHtml(v, { next: v === next, movable: list.length > 1 })).join("") + "</div>")
       : '<p class="empty">Ta dan ni vnesenih obiskov.</p>');
 }
 
@@ -718,8 +750,9 @@ function statsHtml() {
 
   if (!s.total) html += '<p class="empty">' + (wide ? "V tem obdobju" : "Ta dan") + " ni vnesenih obiskov.</p>";
   else {
+    const most = s.types[0][1], differ = s.types[s.types.length - 1][1] < most;      // enaki stolpci ne povedo nicesar
     html += panelHtml("Skupaj " + visitCount(s.total), s.types.map(([type, n]) =>
-      rowHtml(typeName(type), n, '<span class="bar" aria-hidden="true"><i style="width:' + 100 * n / s.types[0][1] + '%"></i></span>')), "", "types");
+      rowHtml(typeName(type), n, differ ? '<span class="bar" aria-hidden="true"><i style="width:' + 100 * n / most + '%"></i></span>' : "")), "", "types");
     if (wide) html += panelHtml(period === "leto" ? "Po mesecih, desno skupaj" : "Po dnevih, desno skupaj", s.parts.map(part =>
       rowHtml("<strong>" + partName(part.key) + ":</strong> " + part.types.map(([type, n]) => typeName(type) + " " + n).join(", "), part.total)));
     const rows = [rowHtml("Različnih pacientov", s.patients, s.nameless ? "<small>Brez imena: " + visitCount(s.nameless) + ", ni všteto</small>" : "")];
@@ -739,6 +772,7 @@ function statsHtml() {
 }
 
 function render() {
+  if (locked) return;
   const stats = page === "statistika";
   $("main").innerHTML = (unreadable.size ? '<p class="alert" role="alert">Dela shranjenih podatkov ni mogoče prebrati. Nič ni izbrisano. Ne briši aplikacije, v nastavitvah shrani varnostno kopijo in jo pošlji Tobiju.</p>' : "") +
     (query.trim() ? searchHtml() : stats ? statsHtml() : calendarHtml() + dayHtml());
@@ -1051,7 +1085,7 @@ function applySettings() {
   $("navapp").value = settings.nav;
   $("velikost").value = settings.big ? "big" : "normal";
 }
-$("gear").onclick = () => { applySettings(); $("bg2").classList.add("open"); };
+$("gear").onclick = () => { applySettings(); showLockState(); $("bg2").classList.add("open"); };
 $("close2").onclick = () => $("bg2").classList.remove("open");
 $("bg2").addEventListener("click", e => { if (e.target === $("bg2")) $("bg2").classList.remove("open"); });
 $("navapp").onchange = e => { settings.nav = e.target.value; write(K_SET, settings); render(); };
@@ -1069,6 +1103,7 @@ $("import").onclick = () => {
   inp.onchange = async () => {
     try {
       const data = JSON.parse(await inp.files[0].text());
+      if (locked) return;
       const vs = Array.isArray(data) ? data : data.visits;       // starejsa kopija je bila samo seznam
       if (!Array.isArray(vs)) throw 0;
       if (!confirm("Zamenjam trenutne obiske (" + visits.length + ") s kopijo (" + vs.length + ")?")) return;
@@ -1080,8 +1115,364 @@ $("import").onclick = () => {
   inp.click();
 };
 
+// Zaklep zaslona: brez kode aplikacija obiskov ne pokaze. Shranjenih obiskov ne sifrira in ne spreminja.
+const K_LOCK = "obiski-zaklep", K_TRIES = "obiski-zaklep-poskusi";
+const PIN_LENGTH = 6, PIN_ROUNDS = 600000, AWAY_MS = 5 * 60e3;
+const WAITS = [0, 0, 0, 0, 30, 60, 300, 900];       // sekunde po 1., 2., ... zaporedni napacni kodi
+const CODE_CHARS = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+const FACE = "Face ID / Touch ID";
+
+const toB64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const randomBytes = n => crypto.getRandomValues(new Uint8Array(n));
+
+async function derive(secret, salt, rounds) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), "PBKDF2", false, ["deriveBits"]);
+  return toB64(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: fromB64(salt), iterations: rounds }, key, 256));
+}
+async function verifier(secret) {
+  const salt = toB64(randomBytes(16));
+  return { salt, rounds: PIN_ROUNDS, hash: await derive(secret, salt, PIN_ROUNDS) };
+}
+const fits = async (secret, v) => await derive(secret, v.salt, v.rounds) === v.hash;
+
+// { pin, recovery, face? } ali { off: true }; null, dokler se uporabnik ne odloci
+function lockRecord() {
+  try {
+    const r = JSON.parse(localStorage.getItem(K_LOCK));
+    return r.off || (r.pin.hash && r.recovery.hash) ? r : null;
+  } catch (e) { return null; }
+}
+const lockOn = () => !!lockRecord()?.pin;
+
+// secrets: kode, ki jih mora novi zapis dokazano odpreti, preden zamenja starega
+async function saveLock(record, secrets = {}) {
+  let before;
+  try {
+    const text = JSON.stringify(record), parsed = JSON.parse(text);
+    for (const name in secrets) if (!await fits(secrets[name], parsed[name])) return false;
+    before = localStorage.getItem(K_LOCK);
+    localStorage.setItem(K_LOCK, text);
+    if (localStorage.getItem(K_LOCK) === text) return true;
+  } catch (e) { /* zapis ni uspel, spodaj vrnemo prejsnje stanje */ }
+  try {
+    if (before) localStorage.setItem(K_LOCK, before);
+    else if (before === null) localStorage.removeItem(K_LOCK);
+  } catch (e) { /* shramba ne sprejema zapisov, prejsnji zapis je ostal */ }
+  return false;
+}
+
+function readTries() {
+  try {
+    const t = JSON.parse(localStorage.getItem(K_TRIES));
+    if (t.n > 0) return { n: t.n, until: Number(t.until) || 0 };
+  } catch (e) { /* stevec je pokvarjen, zacnemo znova */ }
+  return { n: 0, until: 0 };
+}
+const waitAfter = n => 1000 * (n ? WAITS[Math.min(n, WAITS.length) - 1] : 0);
+function saveTries(n) {
+  try {
+    if (n) localStorage.setItem(K_TRIES, JSON.stringify({ n, until: Date.now() + waitAfter(n) }));
+    else localStorage.removeItem(K_TRIES);
+  } catch (e) { /* brez stevca; koda mora delati naprej */ }
+}
+function waitLeft() {
+  const { n, until } = readTries(), left = until - Date.now();
+  if (left <= waitAfter(n)) return Math.max(0, left);
+  saveTries(n);                                      // ura je bila premaknjena nazaj
+  return waitAfter(n);
+}
+// vrne napako ali "" za pravilno kodo; poskus zapise prej, da ga osvezitev strani ne izbrise
+async function checkPin(pin) {
+  const { n } = readTries();
+  saveTries(n + 1);
+  try {
+    if (!await fits(pin, lockRecord().pin)) return "Napačna koda";
+    saveTries(0);
+    return "";
+  } catch (e) {
+    saveTries(n);
+    return "Kode ni bilo mogoče preveriti. Zapri aplikacijo in jo odpri znova.";
+  }
+}
+
+async function faceAvailable() {
+  try { return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch (e) { return false; }
+}
+async function faceCreate() {
+  try {
+    const made = await navigator.credentials.create({ publicKey: {
+      challenge: randomBytes(32), rp: { name: "Obiski" },
+      user: { id: randomBytes(16), name: "Obiski", displayName: "Obiski" },
+      pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "discouraged" },
+      timeout: 60000,
+    } });
+    return toB64(made.rawId);
+  } catch (e) { return null; }
+}
+async function faceCheck(id) {
+  try {
+    const got = await navigator.credentials.get({ publicKey: {
+      challenge: randomBytes(32), allowCredentials: [{ type: "public-key", id: fromB64(id), transports: ["internal"] }],
+      userVerification: "required", timeout: 60000,
+    } });
+    const flags = new Uint8Array(got.response.authenticatorData)[32];
+    return toB64(got.rawId) === id && (flags & 4) !== 0;          // 4 = uporabnik je preverjen
+  } catch (e) { return false; }
+}
+
+// --- zasloni zaklepa: vsak pocaka na en odgovor { action, value }
+let shown = null, countdown = 0, flow = 0;
+
+function drawScreen({ title, text, error = "", pad, input, code, wait = 0, buttons = [] }) {
+  clearInterval(countdown);
+  const box = $("lock");
+  box.innerHTML = '<div class="lockbox"><h2 tabindex="-1" id="lockTitle">' + title + "</h2>" +
+    (text ? '<p class="locknote">' + text + "</p>" : "") +
+    (pad || error ? '<p class="lockerror" role="alert">' + error + "</p>" : "") +
+    (code ? '<div class="lockcode">' + code + "</div>" : "") +
+    (input ? '<input id="lockInput" aria-label="Rešilna koda" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done">' : "") +
+    (pad ? '<div class="lockdots" role="img" aria-label="Vpisanih 0 od ' + PIN_LENGTH + '">' + "<i></i>".repeat(PIN_LENGTH) + '</div><fieldset class="keys" aria-label="Številke">' +
+      [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => '<button data-key="' + n + '">' + n + "</button>").join("") +
+      '<button data-key="del" aria-label="Izbriši številko">' + icon("levo") + "</button></fieldset>" : "") +
+    '<div class="lockacts">' + buttons.map(([action, label, cls = ""]) => '<button data-act="' + action + '" class="' + cls + '">' + label + "</button>").join("") + "</div></div>";
+  box.hidden = false;
+  box.scrollTop = 0;
+  box.removeAttribute("aria-busy");
+  document.documentElement.classList.add("lockopen");
+  $("lockTitle").focus({ preventScroll: true });
+  const answer = new Promise(resolve => { shown = { resolve, pad, pin: "" }; });
+  if (wait) waitOut(Date.now() + wait);
+  return answer;
+}
+function waitOut(until) {
+  const keys = document.querySelector(".keys"), note = document.querySelector(".lockerror");
+  const tick = () => {
+    const s = Math.ceil((until - Date.now()) / 1000);
+    keys.disabled = s > 0;
+    note.textContent = s > 0 ? "Preveč napačnih kod. Poskusi znova čez " + Math.floor(s / 60) + ":" + z2(s % 60) : "";
+    if (s <= 0) clearInterval(countdown);
+  };
+  countdown = setInterval(tick, 500);
+  tick();
+}
+function answerScreen(action, value) {
+  if (!shown) return;
+  const { resolve } = shown;
+  shown = null;
+  $("lock").setAttribute("aria-busy", "true");
+  resolve({ action, value });
+}
+function pressKey(key) {
+  if (!shown?.pad || document.querySelector(".keys").disabled) return;
+  shown.pin = key === "del" ? shown.pin.slice(0, -1) : shown.pin + key;
+  const dots = document.querySelector(".lockdots"), n = shown.pin.length;
+  [...dots.children].forEach((dot, i) => dot.classList.toggle("on", i < n));
+  dots.setAttribute("aria-label", "Vpisanih " + n + " od " + PIN_LENGTH);
+  if (n === PIN_LENGTH) answerScreen("pin", shown.pin);
+}
+$("lock").addEventListener("click", e => {
+  const key = e.target.closest("[data-key]"), act = e.target.closest("[data-act]");
+  if (key) pressKey(key.dataset.key);
+  if (act) answerScreen(act.dataset.act, $("lockInput")?.value);
+});
+document.addEventListener("keydown", e => {
+  if (!shown || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (/^\d$/.test(e.key)) pressKey(e.key);
+  else if (e.key === "Backspace") pressKey("del");
+  else if (e.key === "Enter" && e.target.id === "lockInput") answerScreen("ok", e.target.value);
+});
+
+// Nov potek prekine prejsnjega: ta ne more vec nicesar narisati ali zapreti.
+async function runFlow(steps) {
+  const id = ++flow;
+  await steps(screen => id === flow ? drawScreen(screen) : new Promise(() => {}));
+  if (id !== flow) return new Promise(() => {});
+  clearInterval(countdown);
+  shown = null;
+  $("lock").hidden = true;
+  $("lock").innerHTML = "";
+  document.documentElement.classList.remove("lockopen");
+}
+
+const BACK = ["back", "Nazaj"];
+async function choosePin(ask) {
+  for (let error = ""; ;) {
+    const first = await ask({ title: "Izberi kodo", text: "Šest številk, ki si jih zapomniš", error, pad: true, buttons: [BACK] });
+    if (first.action === "back") return null;
+    const second = await ask({ title: "Ponovi kodo", text: "Še enkrat istih šest številk", pad: true, buttons: [BACK] });
+    if (second.action === "pin" && second.value === first.value) return first.value;
+    error = second.action === "pin" ? "Kodi se ne ujemata. Izberi jo še enkrat." : "";
+  }
+}
+async function enterPin(ask, title, text, buttons, onOther) {
+  for (let error = ""; ;) {
+    const { action, value } = await ask({ title, text, error, pad: true, wait: waitLeft(), buttons });
+    if (action === "pin") {
+      error = await checkPin(value);
+      if (!error) return true;
+    } else {
+      const result = await onOther(action);
+      if (typeof result === "boolean") return result;
+      error = result;
+    }
+  }
+}
+const lockNotice = (ask, title, text) => ask({ title, text, buttons: [["ok", "V redu", "main-act"]] });
+
+function newRecoveryCode() {
+  const chars = [...randomBytes(12)].map(b => CODE_CHARS[b % 32]).join("");
+  return chars.match(/.{4}/g).join("-");
+}
+const cleanCode = s => s.toUpperCase().replace(/O/g, "0").replace(/[IL]/g, "1").replace(/[^0-9A-Z]/g, "");
+
+async function shareCode(code) {
+  const text = "Rešilna koda za aplikacijo Obiski: " + code;
+  try {
+    if (navigator.share) { await navigator.share({ text }); return ""; }
+    await navigator.clipboard.writeText(text);
+    return "Koda je kopirana. Prilepi jo v sporočilo Tobiju.";
+  } catch (e) {
+    return e.name === "AbortError" ? "" : "Pošiljanje ni uspelo. Kodo prepiši z zaslona.";
+  }
+}
+async function offerFace(ask) {
+  const { action } = await ask({ title: "Odpiranje brez tipkanja", text: "Aplikacijo lahko odpreš tudi s " + FACE + ". Telefon bo vprašal, ali naj za to shrani ključ. Koda ostane za vsak primer.",
+    buttons: [["ok", "Uporabi " + FACE, "main-act"], ["no", "Samo koda"]] });
+  if (action !== "ok") return;
+  const face = await faceCreate();
+  if (!face || !await saveLock({ ...lockRecord(), face })) await lockNotice(ask, FACE + " ni vklopljen", "Aplikacijo odpiraš s kodo. Znova lahko poskusiš v nastavitvah.");
+}
+
+async function setupFlow(ask) {
+  const pin = await choosePin(ask);
+  if (!pin) return;
+  const code = newRecoveryCode();
+  let record;
+  try { record = { pin: await verifier(pin), recovery: await verifier(cleanCode(code)) }; } catch (e) { /* javimo spodaj */ }
+  if (record) {
+    for (let text = "Če kodo pozabiš, aplikacijo odpreš s to. Pošlji jo Tobiju, ker je kasneje ne bo več mogoče videti."; ;) {
+      const { action } = await ask({ title: "Rešilna koda", text, code, buttons: [["share", "Pošlji Tobiju", "main-act"], ["ok", "Koda je shranjena, vklopi zaklep"], ["back", "Prekliči"]] });
+      if (action === "back") return;
+      if (action === "ok") break;
+      text = await shareCode(code) || text;
+    }
+  }
+  if (!record || !await saveLock(record, { pin, recovery: cleanCode(code) })) {
+    await lockNotice(ask, "Zaklep ni vklopljen", "Kode ni bilo mogoče zanesljivo shraniti. Obiski so nespremenjeni in aplikacija dela naprej kot prej.");
+    return;
+  }
+  saveTries(0);
+  if (await faceAvailable()) await offerFace(ask);
+}
+async function firstOpenFlow(ask) {
+  const { action } = await ask({ title: "Zakleni obiske s kodo", text: "Če kdo dobi v roke tvoj odklenjen telefon, brez kode ne vidi pacientov. To je zaklep zaslona, podatkov ne šifrira. Vneseni obiski ostanejo, kot so.",
+    buttons: [["ok", "Nastavi kodo", "main-act"], ["later", "Pozneje"]] });
+  if (action === "ok") await setupFlow(ask);
+}
+
+async function changePin(ask) {
+  const pin = await choosePin(ask);
+  if (!pin) return false;
+  let saved = false;
+  try { saved = await saveLock({ ...lockRecord(), pin: await verifier(pin) }, { pin }); } catch (e) { /* javimo spodaj */ }
+  if (saved) saveTries(0);
+  else await lockNotice(ask, "Koda ni spremenjena", "Nove kode ni bilo mogoče shraniti. Še vedno velja stara.");
+  return true;
+}
+// true: resilna koda je bila pravilna
+async function recoverFlow(ask) {
+  for (let error = ""; ;) {
+    const { action, value } = await ask({ title: "Pozabljena koda", text: "Vpiši rešilno kodo, ki jo ima Tobi. Če je ni, pokliči Tobija in ne briši aplikacije. Obiski so še vedno shranjeni.", error, input: true,
+      buttons: [["ok", "Naprej", "main-act"], BACK] });
+    if (action === "back") return false;
+    try {
+      if (await fits(cleanCode(value), lockRecord().recovery)) return changePin(ask);
+      error = "Rešilna koda ni pravilna";
+    } catch (e) { error = "Kode ni bilo mogoče preveriti. Zapri aplikacijo in jo odpri znova."; }
+  }
+}
+async function unlockFlow(ask) {
+  const { face } = lockRecord();
+  await enterPin(ask, "Vpiši kodo", "", [...(face ? [["face", "Odpri s " + FACE]] : []), ["forgot", "Pozabljena koda"]], async action => {
+    if (action === "forgot") return await recoverFlow(ask) || "";
+    if (!await faceCheck(face)) return FACE + " ni uspel. Vpiši kodo.";
+    saveTries(0);
+    return true;
+  });
+}
+async function manageFlow(ask) {
+  if (!await enterPin(ask, "Vpiši trenutno kodo", "Za spreminjanje zaklepa", [BACK], async () => false)) return;
+  const { face } = lockRecord(), canFace = face || await faceAvailable();
+  const { action } = await ask({ title: "Zaklep", buttons: [["change", "Spremeni kodo"],
+    ...(canFace ? [["face", (face ? "Izklopi " : "Vklopi ") + FACE]] : []), ["off", "Izklopi zaklep", "del"], BACK] });
+  let saved = true;
+  if (action === "change") await changePin(ask);
+  if (action === "face" && !face) await offerFace(ask);
+  if (action === "face" && face) saved = await saveLock({ ...lockRecord(), face: undefined });
+  if (action === "off") saved = await saveLock({ off: true });
+  if (!saved) await lockNotice(ask, "Sprememba ni shranjena", "Zaklep je ostal tak, kot je bil.");
+}
+
+// --- zaklenjeno stanje: v strani ni nobenega podatka o obiskih
+let locked = false;
+async function lockNow() {
+  if (locked) return;
+  if (drag) pressEnd(false);
+  const top = scrollY, draft = $("bg").classList.contains("open") && takeDraft();
+  locked = true;
+  closeForm(); closeOffers(); $("bg2").classList.remove("open");
+  for (const f of [...FIELDS, "krajDrug", "iskanje"]) $(f).value = "";
+  for (const id of ["main", "obisk", "kraj", "zdravniki"]) $(id).replaceChildren();
+  await runFlow(unlockFlow);
+  locked = false;
+  $("iskanje").value = query;
+  render(); scrollTo(0, top);
+  if (draft) restoreDraft(draft);
+}
+// nedokoncan vnos ostane v pomnilniku, dokler se aplikacija ne odklene
+function takeDraft() {
+  return { id: editingId, loaded, filled, values: [...FIELDS, "krajDrug"].map(f => [f, $(f).value]) };
+}
+function restoreDraft(draft) {
+  openForm(draft.id);
+  for (const [f, value] of draft.values) $(f).value = value;
+  $("krajDrug").hidden = $("kraj").value !== OTHER_TOWN;
+  ({ loaded, filled } = draft);
+}
+
+let awaySince = 0;
+function goAway() {
+  if (!lockOn()) return;
+  awaySince = awaySince || Date.now();
+  document.documentElement.classList.add("covered");      // preklopnik aplikacij naj ne pokaze pacientov
+}
+function comeBack() {
+  if (document.hidden || !awaySince) return;
+  const away = Date.now() - awaySince;
+  awaySince = 0;
+  if ((away < 0 || away >= AWAY_MS) && lockOn()) lockNow();
+  document.documentElement.classList.remove("covered");
+}
+document.addEventListener("visibilitychange", () => document.hidden ? goAway() : comeBack());
+addEventListener("pagehide", goAway);
+for (const name of ["pageshow", "focus", "pointerdown"]) addEventListener(name, comeBack);
+
+function showLockState() {
+  const on = lockOn();
+  $("lockState").textContent = on ? "Vklopljen. Koda je potrebna ob odprtju in po petih minutah v ozadju." : "Izklopljen. Obiske vidi vsak, ki ima v rokah odklenjen telefon.";
+  $("lockSet").textContent = on ? "Spremeni ali izklopi zaklep" : "Vklopi zaklep s kodo";
+}
+$("lockSet").onclick = async () => { await runFlow(lockOn() ? manageFlow : setupFlow); showLockState(); };
+
 loadData();
-setDay(iso(new Date())); applySettings(); render();
+setDay(iso(new Date())); applySettings();
+if (lockOn()) lockNow();
+else {
+  render();
+  if (!lockRecord() && !unreadable.size && crypto.subtle) runFlow(firstOpenFlow);
+}
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
