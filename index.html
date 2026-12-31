@@ -262,6 +262,13 @@ label.also input { width: 24px; height: 24px; padding: 0; accent-color: var(--ac
 .card .past { display: block; width: 100%; min-height: 48px; padding: 8px 0; border-top: 1px solid var(--line); text-align: left; overflow-wrap: anywhere; }
 .card .past small { display: block; color: var(--muted); font-size: .85rem; }
 .handover { min-height: 44px; margin-top: 8px; color: var(--accent-ink); font-weight: 500; }
+.photos { display: grid; align-items: start; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.photos button { min-width: 0; text-align: left; font-size: .85rem; color: var(--muted); overflow-wrap: anywhere; }
+.photos img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: var(--raised); }
+.card label.plain { position: relative; margin: 0 20px 0 0; font-size: 1rem; color: var(--accent-ink); }
+.card label.plain input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; padding: 0; }
+.card label.plain:has(:focus-visible) { outline: 2px solid var(--accent-ink); }
+#slikaVelika { display: block; width: 100%; max-height: 60vh; object-fit: contain; margin-top: 12px; border-radius: 8px; background: var(--raised); }
 .formerror { min-height: 1.35em; margin: 8px 0 0; color: var(--danger); font-weight: 500; }
 
 /* zaklep */
@@ -392,6 +399,20 @@ html.lockopen body > :not(#lock), html.covered body > * { visibility: hidden; }
 
 <div class="sheet-bg" id="bg4"><div class="sheet card" id="kartica" role="dialog" aria-label="Kartica pacienta"></div></div>
 
+<div class="sheet-bg" id="bg7">
+  <form class="sheet" id="slikaForm" autocomplete="off">
+    <h3 id="slikaTitle"></h3>
+    <img id="slikaVelika" alt="Fotografija rane">
+    <label for="slikaOpis">Opis rane</label>
+    <textarea id="slikaOpis" placeholder="Mesto, velikost, izgled, oskrba"></textarea>
+    <div class="actions">
+      <button type="button" class="del" id="slikaDel">Izbriši</button>
+      <button type="button" data-close>Zapri</button>
+      <button type="submit" class="save">Shrani opis</button>
+    </div>
+  </form>
+</div>
+
 <div class="sheet-bg" id="bg5">
   <form class="sheet" id="predaja" autocomplete="off">
     <h3>Predaja službe</h3>
@@ -465,7 +486,7 @@ html.lockopen body > :not(#lock), html.covered body > * { visibility: hidden; }
     <section class="set">
       <h4>Varnostna kopija</h4>
       <p>Podatki so shranjeni samo v tem telefonu. Če zamenjaš telefon ali izbrišeš podatke Safarija, jih brez kopije ne dobiš nazaj.</p>
-      <p>Kopija vsebuje podatke pacientov. Zakleneš jo z geslom, brez njega je ni mogoče odpreti.</p>
+      <p>Kopija vsebuje podatke pacientov in fotografije ran. Zakleneš jo z geslom, brez njega je ni mogoče odpreti.</p>
       <button id="export">Shrani varnostno kopijo</button>
       <button id="import">Obnovi iz kopije</button>
     </section>
@@ -985,7 +1006,8 @@ function setTown(town) {
 const fold = s => (s || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 // vsi obiski iste osebe, najnovejsi najprej; obisk brez naslova pripada osebi z istim imenom
 const homeOf = v => fold([v.ulica, v.hisna, splitTown(v).town].filter(Boolean).join(" "));
-const patientVisits = v => newestFirst().filter(x => x === v || (v.oseba && fold(x.oseba) === fold(v.oseba) && (!hasAddr(x) || !hasAddr(v) || homeOf(x) === homeOf(v))));
+const samePatient = (a, b) => !!a.oseba && fold(a.oseba) === fold(b.oseba) && (!hasAddr(a) || !hasAddr(b) || homeOf(a) === homeOf(b));
+const patientVisits = v => newestFirst().filter(x => x === v || samePatient(x, v));
 const newestFirst = () => [...visits].reverse().sort((a, b) => b.datum.localeCompare(a.datum));
 function matches(text, typed) {
   const words = fold(text).split(/[\s,.-]+/);
@@ -1211,6 +1233,85 @@ $("delAll").onclick = () => {
   closeForm(); render();
 };
 
+// --- fotografije ran: v IndexedDB, loceno od obiskov. Zapis: id, obisk, oseba in naslov, cas, opis, jpg (ArrayBuffer)
+let photoDb = null;
+function openPhotos() {
+  return photoDb = photoDb || new Promise((ok, fail) => {
+    const q = indexedDB.open("obiski-slike", 1);
+    q.onupgradeneeded = () => q.result.createObjectStore("slike", { keyPath: "id" });
+    q.onsuccess = () => { q.result.onversionchange = q.result.onclose = () => { q.result.close(); photoDb = null; }; ok(q.result); };
+    q.onerror = () => { photoDb = null; fail(q.error); };
+  });
+}
+async function photoStore(mode, work) {
+  const tx = (await openPhotos()).transaction("slike", mode), q = work(tx.objectStore("slike"));
+  return new Promise((ok, fail) => { tx.oncomplete = () => ok(q && q.result); tx.onerror = tx.onabort = () => fail(tx.error); });
+}
+const allPhotos = () => photoStore("readonly", store => store.getAll());
+const savePhotos = list => photoStore("readwrite", store => { for (const x of list) store.put(x); });
+
+let photoUrls = [];
+const photoUrl = x => { const url = URL.createObjectURL(new Blob([x.jpg], { type: "image/jpeg" })); photoUrls.push(url); return url; };
+// pomanjsana slika brez podatkov o lokaciji
+async function shrink(file) {
+  const url = URL.createObjectURL(file), img = new Image();
+  try {
+    img.src = url;
+    await img.decode();
+    const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(ok => c.toBlob(ok, "image/jpeg", .82));
+    return await blob.arrayBuffer();
+  } finally { URL.revokeObjectURL(url); }
+}
+// shrani se tudi, ce se je aplikacija med fotografiranjem zaklenila
+async function addPhoto(file, v) {
+  try {
+    const x = { id: newId(), obisk: v.id, oseba: v.oseba, ulica: v.ulica || "", hisna: v.hisna || "", kraj: v.kraj || "", cas: new Date().toISOString(), opis: "", jpg: await shrink(file) };
+    await savePhotos([x]);
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    if (locked || cardId !== v.id) return;
+    await showPhotos(v);
+    openPhoto(x);
+  } catch (e) { if (!locked) alert("Fotografije ni bilo mogoče shraniti."); }
+}
+async function showPhotos(v) {
+  let list;
+  try {
+    const ids = new Set(patientVisits(v).map(x => x.id));
+    list = (await allPhotos()).filter(x => ids.has(x.obisk) || samePatient(x, v)).sort((a, b) => b.cas.localeCompare(a.cas));
+  } catch (e) { list = null; }
+  if (locked || cardId !== v.id) return;
+  if (!list) { $("slike").textContent = "Fotografij ni mogoče prebrati."; return; }
+  $("slike").replaceChildren(...list.map(x => {
+    const b = document.createElement("button"), img = new Image();
+    b.type = "button"; img.src = photoUrl(x); img.alt = "";
+    b.append(img, [longDate(iso(new Date(x.cas))), x.opis].filter(Boolean).join(", "));
+    b.onclick = () => openPhoto(x);
+    return b;
+  }));
+}
+let photo = null;
+function openPhoto(x) {
+  photo = x;
+  $("slikaTitle").textContent = longDate(iso(new Date(x.cas)));
+  $("slikaVelika").src = photoUrl(x);
+  $("slikaOpis").value = x.opis;
+  $("bg7").classList.add("open");
+}
+async function photoDone(work) {
+  try { await work; } catch (e) { alert("Spremembe ni bilo mogoče shraniti."); return; }
+  closeSheet("bg7");
+  const v = visits.find(x => x.id === cardId);
+  if (v && !locked) showPhotos(v);
+}
+$("slikaForm").addEventListener("submit", e => { e.preventDefault(); photoDone(savePhotos([{ ...photo, opis: $("slikaOpis").value.trim() }])); });
+$("slikaDel").onclick = () => {
+  const { id } = photo;
+  if (confirm("Res izbrišem to fotografijo? Ne bo je mogoče dobiti nazaj.")) photoDone(photoStore("readwrite", store => { store.delete(id); }));
+};
+
 // --- kartica pacienta
 let cardId = null;
 function showCard(id) {
@@ -1225,12 +1326,16 @@ function showCard(id) {
     (home ? '<a href="' + esc(mapsUrl(home)) + '">' + esc(addrOf(home)) + "</a>" : "") + call(first("telefon"), "Pokliči") + call(first("svojec"), "Svojec") +
     (first("zdravnik") ? '<p class="hint">Zdravnik: ' + esc(first("zdravnik")) + "</p>" : "") +
     active.map(o => '<p class="hint">Nalog: ' + esc(orderVisits(o)[0].obisk || "obisk") + ", " + patternText(o) + ", do " + longDate(o.do) + "</p>").join("") +
+    '<h4>Fotografije ran</h4><label class="plain">Fotografiraj<input type="file" accept="image/*" capture="environment" data-photo></label>' +
+    '<label class="plain">Izberi iz galerije<input type="file" accept="image/*" data-photo></label><div class="photos" id="slike"></div>' +
     "<h4>Obiski (" + all.length + ")</h4>" +
     (unbilled ? '<button class="plain" data-bill="1">Označi opravljene kot obračunane (' + unbilled + ")</button>" : "") +
     all.map(x => '<button class="past" data-past="' + esc(x.id) + '">' + longDate(x.datum) + (x.obisk ? ", " + esc(x.obisk) : "") +
       "<small>" + [x.opravljeno ? "opravljeno" : "ni opravljeno", x.opravljeno && x.obracunano && "obračunano", esc(x.opomba || "")].filter(Boolean).join(" · ") + "</small></button>").join("") +
     '<div class="actions"><button type="button" data-close>Zapri</button></div>';
   $("bg4").classList.add("open");
+  for (const input of $("kartica").querySelectorAll("[data-photo]")) input.onchange = () => { if (input.files[0]) addPhoto(input.files[0], v); input.value = ""; };
+  showPhotos(v);
 }
 $("kartica").addEventListener("click", e => {
   const past = e.target.closest("[data-past]");
@@ -1243,11 +1348,12 @@ $("main").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.d
 
 function closeSheet(id) {
   $(id).classList.remove("open");
-  if (id === "bg4") { $("kartica").replaceChildren(); cardId = null; }
+  if (id === "bg4") { $("kartica").replaceChildren(); cardId = null; photoUrls.forEach(URL.revokeObjectURL); photoUrls = []; }
+  if (id === "bg7") { $("slikaForm").reset(); $("slikaVelika").removeAttribute("src"); photo = null; }
   if (id === "bg5") { $("predaja").reset(); $("predajaInfo").textContent = ""; }
   if (id === "bg6") { $("gesloForm").reset(); $("gesloError").textContent = ""; onPassword = null; }
 }
-for (const id of ["bg4", "bg5", "bg6"]) $(id).addEventListener("click", e => { if (e.target === $(id) || e.target.closest("[data-close]")) closeSheet(id); });
+for (const id of ["bg4", "bg5", "bg6", "bg7"]) $(id).addEventListener("click", e => { if (e.target === $(id) || e.target.closest("[data-close]")) closeSheet(id); });
 
 // --- predaja sluzbe
 // dopust okoli dneva; vikendi in prazniki vmes ga ne prekinejo
@@ -1573,6 +1679,12 @@ $("navapp").onchange = e => { settings.nav = e.target.value; write(K_SET, settin
 $("velikost").onchange = e => { settings.big = e.target.value === "big"; write(K_SET, settings); applySettings(); };
 
 const backupData = () => ({ visits, orders, shifts, sorts, ...(unreadable.size && { neprebrano: Object.fromEntries([...unreadable].map(k => [k, localStorage.getItem(k)])) }) });
+async function fullBackup() {
+  let slike = [];
+  try { slike = (await allPhotos()).map(x => ({ ...x, jpg: packB64(new Uint8Array(x.jpg)) })); }
+  catch (e) { alert("Fotografij ni mogoče prebrati. Kopija bo vsebovala samo obiske."); }
+  return { ...backupData(), ...(slike.length && { slike }) };
+}
 const saveBackup = data => download(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }), "obiski-" + iso(new Date()) + ".json");
 
 const COPY_ROUNDS = 600000;
@@ -1613,26 +1725,28 @@ $("gesloForm").addEventListener("submit", async e => {
   if (error) $("gesloError").textContent = error; else closeSheet("bg6");
 });
 $("export").onclick = () => {
-  if (!crypto.subtle) { saveBackup(backupData()); return; }
+  if (!crypto.subtle) { fullBackup().then(saveBackup); return; }
   askPassword({ title: "Varnostna kopija", text: "Kopijo zakleni z geslom, vsaj 6 znakov. Geslo si zapiši. Če ga pozabiš, te kopije ne odpre nihče.", ok: "Shrani kopijo", fresh: true }, async password => {
     if (password.length < 6) return "Geslo naj ima vsaj 6 znakov.";
     if (password !== $("geslo2").value) return "Gesli nista enaki.";
-    const box = await seal(backupData(), password);
+    const box = await seal(await fullBackup(), password);
     if (!locked) saveBackup(box);
   });
 };
 $("brezGesla").onclick = () => {
   if (!confirm("Kopijo brez gesla lahko odpre vsak, ki dobi datoteko. Jo vseeno shranim?")) return;
-  saveBackup(backupData()); closeSheet("bg6");
+  closeSheet("bg6");
+  fullBackup().then(data => { if (!locked) saveBackup(data); });
 };
 
 function restore(data) {
   const vs = Array.isArray(data) ? data : data.visits;       // starejsa kopija je bila samo seznam
   if (!Array.isArray(vs)) throw 0;
-  if (!confirm("Zamenjam trenutne obiske (" + visits.length + ") s kopijo (" + vs.length + ")?")) return;
+  if (!confirm("Zamenjam trenutne obiske (" + visits.length + ") s kopijo (" + vs.length + ")?" + (data.slike ? " Fotografije iz kopije se dodajo k obstoječim." : ""))) return;
   visits = vs; shifts = (!Array.isArray(data) && data.shifts) || {}; sorts = data.sorts || {}; orders = Array.isArray(data.orders) ? data.orders : [];
   if (write(K_VISITS, visits) && write(K_ORDERS, orders) && write(K_SHIFTS, shifts)) write(K_SORTS, sorts);
   render();
+  if (data.slike) (async () => savePhotos(data.slike.map(x => ({ ...x, jpg: unpackB64(x.jpg).buffer }))))().catch(() => alert("Obiski so obnovljeni, fotografij pa ni bilo mogoče shraniti."));
 }
 $("import").onclick = () => {
   const inp = document.createElement("input");
@@ -1959,7 +2073,7 @@ async function lockNow() {
   if (drag) pressEnd(false);
   const top = scrollY, draft = $("bg").classList.contains("open") && takeDraft();
   locked = true;
-  closeForm(); closeExtend(); closeOffers(); ["bg4", "bg5", "bg6"].forEach(closeSheet); $("bg2").classList.remove("open");
+  closeForm(); closeExtend(); closeOffers(); ["bg7", "bg4", "bg5", "bg6"].forEach(closeSheet); $("bg2").classList.remove("open");
   for (const f of [...FIELDS, "krajDrug", "iskanje"]) $(f).value = "";
   setRepeat();
   for (const id of ["main", "obisk", "kraj", "zdravniki"]) $(id).replaceChildren();
