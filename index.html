@@ -255,6 +255,15 @@ label.also input { width: 24px; height: 24px; padding: 0; accent-color: var(--ac
 .orders p { margin: 0; }
 .orders button { min-height: 44px; margin-right: 20px; color: var(--accent-ink); font-weight: 500; }
 
+/* kartica pacienta */
+.who[data-person] { text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.card a, .card .plain { display: inline-flex; align-items: center; min-height: 44px; margin-right: 20px; color: var(--accent-ink); font-weight: 500; text-align: left; overflow-wrap: anywhere; }
+.card h4 { margin-top: 20px; }
+.card .past { display: block; width: 100%; min-height: 48px; padding: 8px 0; border-top: 1px solid var(--line); text-align: left; overflow-wrap: anywhere; }
+.card .past small { display: block; color: var(--muted); font-size: .85rem; }
+.handover { min-height: 44px; margin-top: 8px; color: var(--accent-ink); font-weight: 500; }
+.formerror { min-height: 1.35em; margin: 8px 0 0; color: var(--danger); font-weight: 500; }
+
 /* zaklep */
 html.lockopen { overflow: hidden; }
 html.lockopen body > :not(#lock), html.covered body > * { visibility: hidden; }
@@ -321,6 +330,8 @@ html.lockopen body > :not(#lock), html.covered body > * { visibility: hidden; }
     <div class="offers" id="predlogiOseb" role="group" aria-label="Prejšnje osebe"></div>
     <label for="telefon">Telefon</label>
     <input id="telefon" type="tel" inputmode="tel" autocomplete="off">
+    <label for="svojec">Telefon svojca</label>
+    <input id="svojec" type="tel" inputmode="tel" autocomplete="off">
     <label class="group" for="obisk">Vrsta obiska</label>
     <select id="obisk"></select>
     <div id="diagnozaPolje"><label for="diagnoza">Diagnoza</label><input id="diagnoza"></div>
@@ -339,6 +350,7 @@ html.lockopen body > :not(#lock), html.covered body > * { visibility: hidden; }
       <div><label for="datum">Datum</label><input id="datum" type="date"></div>
       <div id="uraPolje"><label for="ura">Ura</label><input id="ura" type="time"></div>
     </div>
+    <button type="button" class="handover" id="prestavi" hidden>Prestavi na naslednji delovni dan</button>
     <div id="ponavljanje">
       <label for="ponovi">Ponavljanje</label>
       <select id="ponovi">
@@ -367,6 +379,7 @@ html.lockopen body > :not(#lock), html.covered body > * { visibility: hidden; }
     <p class="hint" id="nalogOpis" hidden></p>
     <label for="opomba">Opomba</label>
     <textarea id="opomba"></textarea>
+    <label class="also" id="racunPolje" hidden><input id="racun" type="checkbox"><span>Obračunano</span></label>
     <label class="also" id="tudiPolje" hidden><input id="tudiNaslednji" type="checkbox"><span>Spremembe vpiši tudi v naslednje obiske tega naloga. Datumi ostanejo.</span></label>
     <div class="actions">
       <button type="button" class="del" id="del" hidden>Izbriši</button>
@@ -374,6 +387,42 @@ html.lockopen body > :not(#lock), html.covered body > * { visibility: hidden; }
       <button type="submit" class="save">Shrani</button>
     </div>
     <button type="button" id="delAll" hidden></button>
+  </form>
+</div>
+
+<div class="sheet-bg" id="bg4"><div class="sheet card" id="kartica" role="dialog" aria-label="Kartica pacienta"></div></div>
+
+<div class="sheet-bg" id="bg5">
+  <form class="sheet" id="predaja" autocomplete="off">
+    <h3>Predaja službe</h3>
+    <p class="hint">PDF z neopravljenimi obiski za sodelavko. Vsebuje podatke pacientov, zato ga pošlji samo njej.</p>
+    <div class="two">
+      <div><label for="predajaOd">Od</label><input id="predajaOd" type="date" required></div>
+      <div><label for="predajaDo">Do</label><input id="predajaDo" type="date" required></div>
+    </div>
+    <label for="predajaNote">Sporočilo sodelavki</label>
+    <textarea id="predajaNote"></textarea>
+    <p class="hint" id="predajaInfo" role="status"></p>
+    <div class="actions">
+      <button type="button" data-close>Prekliči</button>
+      <button type="submit" class="save">Pripravi PDF</button>
+    </div>
+  </form>
+</div>
+
+<div class="sheet-bg" id="bg6">
+  <form class="sheet" id="gesloForm" autocomplete="off">
+    <h3 id="gesloTitle"></h3>
+    <p class="hint" id="gesloText"></p>
+    <label for="geslo">Geslo</label>
+    <input id="geslo" type="password" autocomplete="off" required>
+    <div id="geslo2Polje"><label for="geslo2">Ponovi geslo</label><input id="geslo2" type="password" autocomplete="off"></div>
+    <p class="formerror" id="gesloError" role="alert"></p>
+    <div class="actions">
+      <button type="button" data-close>Prekliči</button>
+      <button type="submit" class="save" id="gesloOk"></button>
+    </div>
+    <button type="button" class="handover" id="brezGesla">Shrani brez gesla</button>
   </form>
 </div>
 
@@ -405,6 +454,10 @@ html.lockopen body > :not(#lock), html.covered body > * { visibility: hidden; }
       <option value="big">Velika</option>
     </select>
     <section class="set">
+      <h4>Predaja službe</h4>
+      <button id="openPredaja">Pripravi predajo za sodelavko</button>
+    </section>
+    <section class="set">
       <h4>Zaklep</h4>
       <p id="lockState"></p>
       <button id="lockSet"></button>
@@ -412,7 +465,7 @@ html.lockopen body > :not(#lock), html.covered body > * { visibility: hidden; }
     <section class="set">
       <h4>Varnostna kopija</h4>
       <p>Podatki so shranjeni samo v tem telefonu. Če zamenjaš telefon ali izbrišeš podatke Safarija, jih brez kopije ne dobiš nazaj.</p>
-      <p>Kopija vsebuje podatke pacientov in ni zaklenjena. Hrani jo tam, kjer je ne odpre nihče drug.</p>
+      <p>Kopija vsebuje podatke pacientov. Zakleneš jo z geslom, brez njega je ni mogoče odpreti.</p>
       <button id="export">Shrani varnostno kopijo</button>
       <button id="import">Obnovi iz kopije</button>
     </section>
@@ -580,7 +633,7 @@ function dayList(day) {
   }
 }
 
-const whoHtml = v => '<span class="who' + (v.oseba ? "" : " none") + '">' + esc(nameOf(v)) + "</span>";
+const whoHtml = (v, link) => '<span class="who' + (v.oseba ? "" : " none") + (link && v.oseba ? '" role="button" tabindex="0" data-person="' + esc(v.id) : "") + '">' + esc(nameOf(v)) + "</span>";
 
 function visitHtml(v, { next = false, movable = false } = {}) {
   const phone = phoneOf(v);
@@ -592,10 +645,11 @@ function visitHtml(v, { next = false, movable = false } = {}) {
     '<button class="check" data-done="' + v.id + '" aria-label="Opravljeno" aria-pressed="' + !!v.opravljeno + '"><span class="ring">' + (v.opravljeno ? icon("kljukica") : "") + "</span></button>" +
     '<div class="main">' +
     (v.ura ? '<span class="time">' + esc(v.ura) + "</span> " : "") +
-    whoHtml(v) +
+    whoHtml(v, true) +
     (v.obisk ? '<div class="what">' + esc(v.obisk) + "</div>" : "") +
     (v.diagnoza || v.zdravnik ? '<div class="meta">' + [v.diagnoza && "Diagnoza: " + esc(v.diagnoza), v.zdravnik && "Zdravnik: " + esc(v.zdravnik)].filter(Boolean).join(" · ") + "</div>" : "") +
     (v.kraj && !hasAddr(v) ? '<div class="meta">' + esc(v.kraj) + "</div>" : "") +
+    (v.opravljeno && v.obracunano ? '<div class="meta">Obračunano</div>' : "") +
     (v.opomba ? '<div class="note">' + esc(v.opomba) + "</div>" : "") +
     "</div>" +
     '<button class="edit" data-edit="' + v.id + '" aria-label="Uredi: ' + esc(nameOf(v)) + '">Uredi</button>' +
@@ -780,6 +834,7 @@ function dayHtml() {
     '<button data-step="1" aria-label="Naslednji dan">' + icon("desno") + "</button></div>" +
     (hol ? '<p class="holiday' + (hol.free ? " free" : "") + '">' + holidayText(hol) + "</p>" : "") +
     shiftHtml(shifts[sel]) +
+    (shifts[sel] === "o" ? '<button class="handover" data-handover="1">Pripravi predajo službe</button>' : "") +
     (list.length ? '<p class="summary">Obiskov: ' + list.length + " · opravljenih: " + done + "</p>" +
         (ordering ? orderHtml(list)
           : (list.length > 1 ? sortHtml() : "") + '<div class="route">' + list.map(v => visitHtml(v, { next: v === next, movable: list.length > 1 })).join("") + "</div>")
@@ -928,6 +983,9 @@ function setTown(town) {
 
 // predlogi iz obiskov, shranjenih v tem telefonu
 const fold = s => (s || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+// vsi obiski iste osebe, najnovejsi najprej; obisk brez naslova pripada osebi z istim imenom
+const homeOf = v => fold([v.ulica, v.hisna, splitTown(v).town].filter(Boolean).join(" "));
+const patientVisits = v => newestFirst().filter(x => x === v || (v.oseba && fold(x.oseba) === fold(v.oseba) && (!hasAddr(x) || !hasAddr(v) || homeOf(x) === homeOf(v))));
 const newestFirst = () => [...visits].reverse().sort((a, b) => b.datum.localeCompare(a.datum));
 function matches(text, typed) {
   const words = fold(text).split(/[\s,.-]+/);
@@ -966,6 +1024,7 @@ function put(field, value = "", force = false) {
 function fillPatient(v) {
   put("oseba", v.oseba);
   put("telefon", v.telefon);
+  put("svojec", (patientVisits(v).find(x => x.svojec) || {}).svojec);
   put("zdravnik", v.zdravnik);
   for (const f of ["ulica", "hisna", "kraj"]) put(f, v[f], hasAddr(v));
   $("oseba").blur();
@@ -1003,7 +1062,7 @@ $("kraj").onchange = () => {
   $("krajDrug").hidden = $("kraj").value !== OTHER_TOWN;
   if (!$("krajDrug").hidden) $("krajDrug").focus();
 };
-const FIELDS = ["oseba", "telefon", "obisk", "diagnoza", "zdravnik", "ulica", "hisna", "kraj", "datum", "ura", "opomba"];
+const FIELDS = ["oseba", "telefon", "svojec", "obisk", "diagnoza", "zdravnik", "ulica", "hisna", "kraj", "datum", "ura", "opomba"];
 function formData() {
   const data = Object.fromEntries(FIELDS.map(f => [f, $(f).value.trim()]));
   data.kraj = $("kraj").value === OTHER_TOWN ? $("krajDrug").value.trim() : $("kraj").value;
@@ -1013,11 +1072,12 @@ function formData() {
 $("dneviTedna").innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => '<label><input type="checkbox" value="' + d + '" aria-label="' + WEEKDAYS[d] + '">' + SHORT_DAYS[d] + "</label>").join("");
 const dayBoxes = [...$("dneviTedna").querySelectorAll("input")];
 const REPEAT_FIELDS = ["ponovi", "razmik", "veljaDo", "prosti"];
-const getRepeat = () => ({ values: REPEAT_FIELDS.map(f => $(f).value), days: dayBoxes.map(b => b.checked), also: $("tudiNaslednji").checked });
-function setRepeat({ values, days, also } = { values: ["", "", "", "izpusti"], days: [], also: false }) {
+const getRepeat = () => ({ values: REPEAT_FIELDS.map(f => $(f).value), days: dayBoxes.map(b => b.checked), also: $("tudiNaslednji").checked, billed: $("racun").checked });
+function setRepeat({ values, days, also, billed } = { values: ["", "", "", "izpusti"], days: [], also: false, billed: false }) {
   REPEAT_FIELDS.forEach((f, i) => { $(f).value = values[i]; });
   dayBoxes.forEach((b, i) => { b.checked = !!days[i]; });
   $("tudiNaslednji").checked = also;
+  $("racun").checked = billed;
   showRepeat();
 }
 // nalog, kot je vpisan v obrazcu, ali null, dokler ni popoln
@@ -1056,6 +1116,13 @@ $("ponavljanje").addEventListener("input", e => {
 });
 $("datum").addEventListener("input", () => showRepeat());
 
+$("prestavi").onclick = () => {
+  let day = addDays($("datum").value || sel, 1);
+  while (isFree(day) || isWeekend(day)) day = addDays(day, 1);
+  $("datum").value = day;
+  showRepeat();
+};
+
 const laterVisits = v => visits.filter(x => x.nalog === v.nalog && x.datum > v.datum && !x.opravljeno);
 
 function openForm(id) {
@@ -1076,6 +1143,9 @@ function openForm(id) {
   $("del").hidden = !v;
   const order = orderOf(v), later = order ? laterVisits(v) : [];
   setRepeat();
+  $("racun").checked = !!(v && v.obracunano);
+  $("racunPolje").hidden = !(v && v.opravljeno);
+  $("prestavi").hidden = !v || !!v.opravljeno;
   $("ponavljanje").hidden = !!order;
   $("nalogOpis").hidden = !order;
   $("nalogOpis").textContent = order ? "Ponavlja se: " + patternText(order) + ". Nalog velja do " + longDate(order.do) + "." : "";
@@ -1107,6 +1177,7 @@ $("form").addEventListener("submit", e => {
     const changed = FIELDS.filter(f => data[f] !== loaded[f]);
     const later = $("tudiNaslednji").checked && orderOf(v) ? laterVisits(v) : [];
     for (const f of changed) v[f] = data[f];
+    if ($("racun").checked !== !!v.obracunano) v.obracunano = $("racun").checked;
     for (const x of later) for (const f of changed) if (f !== "datum") x[f] = data[f];
   }
   const saved = v || { id: newId(), opravljeno: false, ...data };
@@ -1139,6 +1210,166 @@ $("delAll").onclick = () => {
   }
   closeForm(); render();
 };
+
+// --- kartica pacienta
+let cardId = null;
+function showCard(id) {
+  const v = visits.find(x => x.id === id);
+  if (!v) { closeSheet("bg4"); return; }
+  cardId = id;
+  const all = patientVisits(v), first = f => (all.find(x => x[f]) || {})[f] || "", home = all.find(hasAddr);
+  const call = (number, text) => phoneOf({ telefon: number }) ? '<a href="tel:' + esc(phoneOf({ telefon: number })) + '">' + text + " " + esc(number) + "</a>" : "";
+  const active = orders.filter(o => !o.koncan && o.do >= iso(new Date()) && all.some(x => x.nalog === o.id));
+  const unbilled = all.filter(x => x.opravljeno && !x.obracunano).length;
+  $("kartica").innerHTML = "<h3>" + esc(nameOf(v)) + "</h3>" +
+    (home ? '<a href="' + esc(mapsUrl(home)) + '">' + esc(addrOf(home)) + "</a>" : "") + call(first("telefon"), "Pokliči") + call(first("svojec"), "Svojec") +
+    (first("zdravnik") ? '<p class="hint">Zdravnik: ' + esc(first("zdravnik")) + "</p>" : "") +
+    active.map(o => '<p class="hint">Nalog: ' + esc(orderVisits(o)[0].obisk || "obisk") + ", " + patternText(o) + ", do " + longDate(o.do) + "</p>").join("") +
+    "<h4>Obiski (" + all.length + ")</h4>" +
+    (unbilled ? '<button class="plain" data-bill="1">Označi opravljene kot obračunane (' + unbilled + ")</button>" : "") +
+    all.map(x => '<button class="past" data-past="' + esc(x.id) + '">' + longDate(x.datum) + (x.obisk ? ", " + esc(x.obisk) : "") +
+      "<small>" + [x.opravljeno ? "opravljeno" : "ni opravljeno", x.opravljeno && x.obracunano && "obračunano", esc(x.opomba || "")].filter(Boolean).join(" · ") + "</small></button>").join("") +
+    '<div class="actions"><button type="button" data-close>Zapri</button></div>';
+  $("bg4").classList.add("open");
+}
+$("kartica").addEventListener("click", e => {
+  const past = e.target.closest("[data-past]");
+  if (past) { closeSheet("bg4"); openForm(past.dataset.past); return; }
+  if (!e.target.closest("[data-bill]")) return;
+  for (const x of patientVisits(visits.find(x => x.id === cardId))) if (x.opravljeno) x.obracunano = true;
+  write(K_VISITS, visits); showCard(cardId); render();
+});
+$("main").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset.person) showCard(e.target.dataset.person); });
+
+function closeSheet(id) {
+  $(id).classList.remove("open");
+  if (id === "bg4") { $("kartica").replaceChildren(); cardId = null; }
+  if (id === "bg5") { $("predaja").reset(); $("predajaInfo").textContent = ""; }
+  if (id === "bg6") { $("gesloForm").reset(); $("gesloError").textContent = ""; onPassword = null; }
+}
+for (const id of ["bg4", "bg5", "bg6"]) $(id).addEventListener("click", e => { if (e.target === $(id) || e.target.closest("[data-close]")) closeSheet(id); });
+
+// --- predaja sluzbe
+// dopust okoli dneva; vikendi in prazniki vmes ga ne prekinejo
+function leaveEdge(day, step) {
+  let edge = day;
+  for (let d = addDays(day, step); shifts[d] === "o" || (!shifts[d] && (isFree(d) || isWeekend(d))); d = addDays(d, step)) if (shifts[d] === "o") edge = d;
+  return edge;
+}
+function openHandover() {
+  const today = iso(new Date());
+  const day = shifts[sel] === "o" ? sel : Object.keys(shifts).filter(d => shifts[d] === "o" && d >= today).sort()[0];
+  $("predajaOd").value = day ? leaveEdge(day, -1) : today;
+  $("predajaDo").value = day ? leaveEdge(day, 1) : addDays(today, 7);
+  showHandover();
+  $("bg5").classList.add("open");
+}
+const handoverVisits = () => visits.filter(v => !v.opravljeno && v.datum >= $("predajaOd").value && v.datum <= $("predajaDo").value).sort((a, b) => a.datum.localeCompare(b.datum));
+function showHandover() {
+  const list = handoverVisits();
+  $("predajaInfo").textContent = list.length ? "Neopravljenih obiskov: " + list.length : "V tem obdobju ni neopravljenih obiskov.";
+}
+$("predaja").addEventListener("input", showHandover);
+$("openPredaja").onclick = () => { $("bg2").classList.remove("open"); openHandover(); };
+
+function handoverBlocks(list) {
+  const rest = new Set(list), blocks = [];
+  for (const v of list) {
+    if (!rest.has(v)) continue;
+    const all = patientVisits(v), mine = v.oseba ? all.filter(x => rest.has(x)).reverse() : [v];
+    mine.forEach(x => rest.delete(x));
+    const first = f => (all.find(x => x[f]) || {})[f], home = all.find(hasAddr);
+    const lines = [[home && addrOf(home), first("telefon") && "tel. " + first("telefon"), first("svojec") && "svojec " + first("svojec"), first("zdravnik") && "zdravnik " + first("zdravnik")].filter(Boolean).join(", ")];
+    for (const [type, group] of groupBy(mine, x => x.obisk || "Obisk")) {
+      const until = [...new Set(group.map(x => (orderOf(x) || {}).do).filter(Boolean))].map(shortDate).join(", ");
+      lines.push(type + ": " + group.map(x => SHORT_DAYS[parse(x.datum).getDay()] + " " + shortDate(x.datum) + (x.ura ? " ob " + x.ura : "")).join(", ") + (until ? " (nalog do " + until + ")" : ""));
+    }
+    for (const note of new Set(mine.map(x => x.opomba).filter(Boolean))) lines.push("Opomba: " + note);
+    blocks.push({ name: nameOf(v), lines: lines.filter(Boolean) });
+  }
+  return blocks.sort((a, b) => collator.compare(a.name, b.name));
+}
+// Strani narisemo na platno in jih zlozimo v PDF: tako so sumniki pravilni brez dodatnih knjiznic.
+function handoverPdf(title, sub, note, blocks) {
+  const W = 1240, H = 1754, M = 90, canvas = document.createElement("canvas"), g = canvas.getContext("2d"), pages = [];
+  canvas.width = W; canvas.height = H;
+  const font = (size, bold) => { g.font = (bold ? "600 " : "") + size + "px -apple-system, system-ui, 'Segoe UI', Arial, sans-serif"; };
+  let y;
+  const start = () => { g.fillStyle = "#fff"; g.fillRect(0, 0, W, H); g.fillStyle = "#111"; y = M; };
+  const finish = () => {
+    font(20); g.fillText("Stran " + (pages.length + 1), M, H - 50);
+    pages.push(Uint8Array.from(atob(canvas.toDataURL("image/jpeg", .85).split(",")[1]), c => c.charCodeAt(0)));
+  };
+  const wrap = (text, size, bold) => {
+    font(size, bold);
+    const out = [];
+    for (const part of String(text).split("\n")) {
+      let line = "";
+      for (let word of part.split(/\s+/)) {
+        while (g.measureText(word).width > W - 2 * M) {
+          let n = word.length;
+          while (g.measureText(word.slice(0, n)).width > W - 2 * M) n--;
+          if (line) { out.push(line); line = ""; }
+          out.push(word.slice(0, n)); word = word.slice(n);
+        }
+        const next = line ? line + " " + word : word;
+        if (g.measureText(next).width > W - 2 * M) { out.push(line); line = word; } else line = next;
+      }
+      out.push(line);
+    }
+    return out.map(t => ({ t, size, bold }));
+  };
+  const print = lines => {
+    for (const l of lines) {
+      if (y + l.size * 1.4 > H - 100) { finish(); start(); }
+      y += l.size * 1.4; font(l.size, l.bold); g.fillText(l.t, M, y);
+    }
+  };
+  start();
+  print([...wrap(title, 44, true), ...wrap(sub, 26)]);
+  if (note) { y += 16; print(wrap(note, 26)); }
+  for (const b of blocks) {
+    const lines = [...wrap(b.name, 30, true), ...b.lines.flatMap(t => wrap(t, 25))];
+    const height = lines.reduce((sum, l) => sum + l.size * 1.4, 0);
+    y += 34;
+    if (y + height > H - 100 && height < H - 200 - M) { finish(); start(); }
+    print(lines);
+  }
+  finish();
+
+  const enc = new TextEncoder(), parts = [], offsets = [];
+  let size = 0;
+  const add = x => { const bytes = typeof x === "string" ? enc.encode(x) : x; parts.push(bytes); size += bytes.length; };
+  const obj = (n, ...body) => { offsets[n] = size; add(n + " 0 obj\n"); body.forEach(add); add("\nendobj\n"); };
+  const stream = (dict, data) => ["<<" + dict + "/Length " + data.length + ">>\nstream\n", data, "\nendstream"];
+  add("%PDF-1.4\n");
+  obj(1, "<</Type/Catalog/Pages 2 0 R>>");
+  obj(2, "<</Type/Pages/Count " + pages.length + "/Kids[" + pages.map((_, i) => 3 + 3 * i + " 0 R").join(" ") + "]>>");
+  pages.forEach((jpg, i) => {
+    const n = 3 + 3 * i;
+    obj(n, "<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I " + (n + 1) + " 0 R>>>>/Contents " + (n + 2) + " 0 R>>");
+    obj(n + 1, ...stream("/Type/XObject/Subtype/Image/Width " + W + "/Height " + H + "/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode", jpg));
+    obj(n + 2, ...stream("", "q 595 0 0 842 0 0 cm /I Do Q"));
+  });
+  const xref = size;
+  add("xref\n0 " + offsets.length + "\n0000000000 65535 f \n" + offsets.slice(1).map(o => String(o).padStart(10, "0") + " 00000 n \n").join(""));
+  add("trailer\n<</Size " + offsets.length + "/Root 1 0 R>>\nstartxref\n" + xref + "\n%%EOF");
+  return new Blob(parts, { type: "application/pdf" });
+}
+function download(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+$("predaja").addEventListener("submit", e => {
+  e.preventDefault();
+  const from = $("predajaOd").value, to = $("predajaDo").value, list = handoverVisits();
+  if (!list.length) return;
+  const name = "predaja-" + from + ".pdf";
+  const file = new File([handoverPdf("Predaja službe", longDate(from) + " – " + longDate(to), $("predajaNote").value.trim(), handoverBlocks(list))], name, { type: "application/pdf" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch(err => { if (err.name !== "AbortError") download(file, name); });
+  else download(file, name);
+});
 
 // podaljsanje naloga
 let extending = null;
@@ -1193,6 +1424,8 @@ $("main").addEventListener("click", e => {
     view = calOpen ? iso(new Date(d.getFullYear(), d.getMonth() + n, 1)) : addDays(view, 7 * n);
     render(); return;
   }
+  if ((el = t.closest("[data-person]"))) { showCard(el.dataset.person); return; }
+  if (t.closest("[data-handover]")) { openHandover(); return; }
   if ((el = t.closest("[data-extend]"))) { openExtend(el.dataset.extend); return; }
   if ((el = t.closest("[data-finish]"))) {
     orders.find(o => o.id === el.dataset.finish).koncan = true;
@@ -1339,12 +1572,68 @@ $("bg2").addEventListener("click", e => { if (e.target === $("bg2")) $("bg2").cl
 $("navapp").onchange = e => { settings.nav = e.target.value; write(K_SET, settings); render(); };
 $("velikost").onchange = e => { settings.big = e.target.value === "big"; write(K_SET, settings); applySettings(); };
 
+const backupData = () => ({ visits, orders, shifts, sorts, ...(unreadable.size && { neprebrano: Object.fromEntries([...unreadable].map(k => [k, localStorage.getItem(k)])) }) });
+const saveBackup = data => download(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }), "obiski-" + iso(new Date()) + ".json");
+
+const COPY_ROUNDS = 600000;
+const packB64 = bytes => { let out = ""; for (let i = 0; i < bytes.length; i += 32768) out += String.fromCharCode(...bytes.subarray(i, i + 32768)); return btoa(out); };
+const unpackB64 = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
+async function copyKey(password, salt, rounds) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password.normalize("NFC")), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt, iterations: rounds }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function seal(data, password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const secret = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await copyKey(password, salt, COPY_ROUNDS), new TextEncoder().encode(JSON.stringify(data)));
+  return { sifrirano: 1, krogi: COPY_ROUNDS, sol: packB64(salt), iv: packB64(iv), podatki: packB64(new Uint8Array(secret)) };
+}
+async function unseal(box, password) {
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unpackB64(box.iv) }, await copyKey(password, unpackB64(box.sol), box.krogi), unpackB64(box.podatki));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+let onPassword = null;      // vrne besedilo napake ali nic, ko je koncano
+function askPassword({ title, text, ok, fresh }, done) {
+  $("bg2").classList.remove("open");
+  $("gesloTitle").textContent = title; $("gesloText").textContent = text; $("gesloOk").textContent = ok;
+  $("geslo2Polje").hidden = $("brezGesla").hidden = !fresh;
+  $("geslo2").required = fresh;
+  onPassword = done;
+  $("bg6").classList.add("open");
+}
+$("gesloForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const done = onPassword, password = $("geslo").value;
+  if (!done || $("gesloOk").disabled) return;
+  $("gesloError").textContent = ""; $("gesloOk").disabled = true;
+  let error;
+  try { error = await done(password); } catch (err) { error = "Ni uspelo. Poskusi znova."; }
+  $("gesloOk").disabled = false;
+  if (onPassword !== done) return;
+  if (error) $("gesloError").textContent = error; else closeSheet("bg6");
+});
 $("export").onclick = () => {
-  const blob = new Blob([JSON.stringify({ visits, orders, shifts, sorts, ...(unreadable.size && { neprebrano: Object.fromEntries([...unreadable].map(k => [k, localStorage.getItem(k)])) }) }, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = "obiski-" + iso(new Date()) + ".json";
-  document.body.appendChild(a); a.click(); a.remove();
+  if (!crypto.subtle) { saveBackup(backupData()); return; }
+  askPassword({ title: "Varnostna kopija", text: "Kopijo zakleni z geslom, vsaj 6 znakov. Geslo si zapiši. Če ga pozabiš, te kopije ne odpre nihče.", ok: "Shrani kopijo", fresh: true }, async password => {
+    if (password.length < 6) return "Geslo naj ima vsaj 6 znakov.";
+    if (password !== $("geslo2").value) return "Gesli nista enaki.";
+    const box = await seal(backupData(), password);
+    if (!locked) saveBackup(box);
+  });
 };
+$("brezGesla").onclick = () => {
+  if (!confirm("Kopijo brez gesla lahko odpre vsak, ki dobi datoteko. Jo vseeno shranim?")) return;
+  saveBackup(backupData()); closeSheet("bg6");
+};
+
+function restore(data) {
+  const vs = Array.isArray(data) ? data : data.visits;       // starejsa kopija je bila samo seznam
+  if (!Array.isArray(vs)) throw 0;
+  if (!confirm("Zamenjam trenutne obiske (" + visits.length + ") s kopijo (" + vs.length + ")?")) return;
+  visits = vs; shifts = (!Array.isArray(data) && data.shifts) || {}; sorts = data.sorts || {}; orders = Array.isArray(data.orders) ? data.orders : [];
+  if (write(K_VISITS, visits) && write(K_ORDERS, orders) && write(K_SHIFTS, shifts)) write(K_SORTS, sorts);
+  render();
+}
 $("import").onclick = () => {
   const inp = document.createElement("input");
   inp.type = "file"; inp.accept = "application/json,.json";
@@ -1352,12 +1641,12 @@ $("import").onclick = () => {
     try {
       const data = JSON.parse(await inp.files[0].text());
       if (locked) return;
-      const vs = Array.isArray(data) ? data : data.visits;       // starejsa kopija je bila samo seznam
-      if (!Array.isArray(vs)) throw 0;
-      if (!confirm("Zamenjam trenutne obiske (" + visits.length + ") s kopijo (" + vs.length + ")?")) return;
-      visits = vs; shifts = (!Array.isArray(data) && data.shifts) || {}; sorts = data.sorts || {}; orders = Array.isArray(data.orders) ? data.orders : [];
-      if (write(K_VISITS, visits) && write(K_ORDERS, orders) && write(K_SHIFTS, shifts)) write(K_SORTS, sorts);
-      render();
+      if (!data.sifrirano) { restore(data); return; }
+      askPassword({ title: "Obnovi iz kopije", text: "Vpiši geslo, s katerim je bila kopija shranjena.", ok: "Odpri kopijo", fresh: false }, async password => {
+        let plain;
+        try { plain = await unseal(data, password); } catch (e) { return "Geslo ni pravilno ali pa je datoteka poškodovana."; }
+        if (!locked && onPassword) restore(plain);
+      });
     } catch (e) { alert("Datoteka ni veljavna kopija."); }
   };
   inp.click();
@@ -1670,7 +1959,7 @@ async function lockNow() {
   if (drag) pressEnd(false);
   const top = scrollY, draft = $("bg").classList.contains("open") && takeDraft();
   locked = true;
-  closeForm(); closeExtend(); closeOffers(); $("bg2").classList.remove("open");
+  closeForm(); closeExtend(); closeOffers(); ["bg4", "bg5", "bg6"].forEach(closeSheet); $("bg2").classList.remove("open");
   for (const f of [...FIELDS, "krajDrug", "iskanje"]) $(f).value = "";
   setRepeat();
   for (const id of ["main", "obisk", "kraj", "zdravniki"]) $(id).replaceChildren();
