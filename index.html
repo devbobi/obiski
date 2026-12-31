@@ -236,6 +236,25 @@ textarea { min-height: 72px; resize: vertical; }
 .set button { display: block; min-height: 44px; color: var(--accent-ink); font-weight: 500; text-align: left; }
 .set p { margin: 0 0 4px; color: var(--muted); font-size: .9rem; }
 
+/* ponavljanje in nalogi */
+.weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 8px 0 0; padding: 0; border: 0; }
+.weekdays[hidden] { display: none; }
+.weekdays label { position: relative; display: grid; place-items: center; min-height: 44px; margin: 0; border-radius: 8px; background: var(--raised); color: var(--text); font-size: .9rem; }
+.weekdays input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; }
+.weekdays label:has(:checked) { background: var(--accent); color: var(--accent-text); font-weight: 600; }
+.weekdays label:has(:focus-visible) { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.hint { margin: 8px 0 0; color: var(--muted); font-size: .9rem; }
+label.also { display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: center; min-height: 44px; margin-top: 16px; color: var(--text); font-size: 1rem; }
+label.also[hidden] { display: none; }
+label.also input { width: 24px; height: 24px; padding: 0; accent-color: var(--accent); }
+#delAll { display: block; width: 100%; min-height: 48px; margin-top: 8px; color: var(--danger); font-weight: 500; }
+#delAll[hidden] { display: none; }
+.orders { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.orders h2 { margin: 0; font-size: 1rem; font-weight: 600; }
+.orders div { padding-top: 8px; overflow-wrap: anywhere; }
+.orders p { margin: 0; }
+.orders button { min-height: 44px; margin-right: 20px; color: var(--accent-ink); font-weight: 500; }
+
 /* zaklep */
 html.lockopen { overflow: hidden; }
 html.lockopen body > :not(#lock), html.covered body > * { visibility: hidden; }
@@ -320,12 +339,54 @@ html.lockopen body > :not(#lock), html.covered body > * { visibility: hidden; }
       <div><label for="datum">Datum</label><input id="datum" type="date"></div>
       <div id="uraPolje"><label for="ura">Ura</label><input id="ura" type="time"></div>
     </div>
+    <div id="ponavljanje">
+      <label for="ponovi">Ponavljanje</label>
+      <select id="ponovi">
+        <option value="">Se ne ponavlja</option>
+        <option value="dnevi">Ob izbranih dnevih v tednu</option>
+        <option value="1">Vsak dan</option>
+        <option value="2">Vsak drugi dan</option>
+        <option value="14">Na 14 dni</option>
+        <option value="28">Na 4 tedne</option>
+        <option value="n">Na drugo število dni</option>
+      </select>
+      <div id="ponoviPolja" hidden>
+        <fieldset class="weekdays group" id="dneviTedna" aria-label="Dnevi v tednu"></fieldset>
+        <div id="razmikPolje"><label for="razmik">Na koliko dni</label><input id="razmik" type="number" inputmode="numeric" min="1" max="180"></div>
+        <label for="veljaDo">Nalog velja do</label>
+        <input id="veljaDo" type="date">
+        <label for="prosti" id="prostiIme"></label>
+        <select id="prosti">
+          <option value="izpusti">Izpusti obisk</option>
+          <option value="naprej">Prestavi na naslednji delovni dan</option>
+          <option value="vseeno">Vpiši obisk vseeno</option>
+        </select>
+        <p class="hint" id="ponoviOpis" role="status"></p>
+      </div>
+    </div>
+    <p class="hint" id="nalogOpis" hidden></p>
     <label for="opomba">Opomba</label>
     <textarea id="opomba"></textarea>
+    <label class="also" id="tudiPolje" hidden><input id="tudiNaslednji" type="checkbox"><span>Spremembe vpiši tudi v naslednje obiske tega naloga. Datumi ostanejo.</span></label>
     <div class="actions">
       <button type="button" class="del" id="del" hidden>Izbriši</button>
       <button type="button" id="cancel">Prekliči</button>
       <button type="submit" class="save">Shrani</button>
+    </div>
+    <button type="button" id="delAll" hidden></button>
+  </form>
+</div>
+
+<div class="sheet-bg" id="bg3">
+  <form class="sheet" id="extend" autocomplete="off">
+    <h3>Podaljšaj nalog</h3>
+    <p class="hint" id="extendWho"></p>
+    <label for="novDo">Nov nalog velja do</label>
+    <input id="novDo" type="date" required>
+    <p class="hint" id="extendInfo" role="status"></p>
+    <div class="actions">
+      <button type="button" id="cancel3">Prekliči</button>
+      <button type="submit" class="save">Podaljšaj</button>
     </div>
   </form>
 </div>
@@ -362,7 +423,7 @@ html.lockopen body > :not(#lock), html.covered body > * { visibility: hidden; }
 <section id="lock" role="dialog" aria-modal="true" aria-labelledby="lockTitle" hidden></section>
 
 <script>
-const K_VISITS = "obiski-v1", K_SHIFTS = "obiski-izmene", K_SET = "obiski-nastavitve", K_SORTS = "obiski-razvrstitev", K_CAL = "obiski-koledar";
+const K_VISITS = "obiski-v1", K_SHIFTS = "obiski-izmene", K_SET = "obiski-nastavitve", K_SORTS = "obiski-razvrstitev", K_CAL = "obiski-koledar", K_ORDERS = "obiski-nalogi";
 const MONTHS = ["januar","februar","marec","april","maj","junij","julij","avgust","september","oktober","november","december"];
 const WEEKDAYS = ["nedelja","ponedeljek","torek","sreda","četrtek","petek","sobota"];
 const SHIFTS = { d: "Dopoldanska", c: "Celodnevna", o: "Dopust", b: "Bolniška", s: "Seminar" };
@@ -404,7 +465,7 @@ const HOLIDAYS = [
   ["09-08", "Mali šmaren"], ["11-02", "Verne duše"], ["12-08", "Brezmadežno spočetje"],
 ];
 
-let visits = [], shifts = {}, sorts = {}, settings;
+let visits = [], orders = [], shifts = {}, sorts = {}, settings;
 let sel, view;          // izbran dan in dan, okoli katerega je prikazan koledar (oba yyyy-mm-dd)
 let calOpen = false;    // cel mesec ali samo en teden
 let page = "koledar", period = "dan", statDay;   // stran in obdobje statistike okoli dneva statDay
@@ -437,6 +498,7 @@ function write(key, val) {
 }
 function loadData() {
   visits = read(K_VISITS, []);
+  orders = read(K_ORDERS, []);
   shifts = read(K_SHIFTS, {});
   sorts = read(K_SORTS, {});
   calOpen = read(K_CAL, false);
@@ -599,6 +661,66 @@ function holidayOn(day) {
   return holidayYears[y][day];
 }
 const holidayText = h => h.names.join(" in ") + " – " + (h.free ? "dela prost dan" : "ni dela prost dan");
+
+// --- nalogi: ponavljajoci se obiski. Obisk ima polje nalog z id-jem, vse ostalo je navaden obisk.
+const WARN_DAYS = 7, OLD_DAYS = 14;      // opozorilo teden pred iztekom in se dva tedna po njem
+const MAX_DAYS = 366;
+const SHORT_DAYS = ["ned", "pon", "tor", "sre", "čet", "pet", "sob"];
+const daysBetween = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
+const shortDate = day => parse(day).getDate() + ". " + (parse(day).getMonth() + 1) + ".";
+const longDate = day => shortDate(day) + " " + parse(day).getFullYear();
+const isWeekend = day => [0, 6].includes(parse(day).getDay());
+const isFree = day => !!(holidayOn(day) || {}).free;
+const orderOf = v => v && v.nalog && orders.find(o => o.id === v.nalog);
+const orderVisits = o => visits.filter(v => v.nalog === o.id).sort((a, b) => a.datum.localeCompare(b.datum));
+
+// Prvi obisk je na dan o.od, tukaj so vsi naslednji. Izbran dan v tednu velja tudi, ce je sobota ali nedelja.
+function orderDates(o) {
+  const dates = new Set();
+  let off = 0;
+  for (let day = addDays(o.od, 1), n = 1; day <= o.do; day = addDays(day, 1), n++) {
+    if (o.dnevi ? !o.dnevi.includes(parse(day).getDay()) : n % o.razmik) continue;
+    if (o.prosti === "vseeno" || !(isFree(day) || (!o.dnevi && isWeekend(day)))) { dates.add(day); continue; }
+    off++;
+    if (o.prosti !== "naprej") continue;
+    let to = day;
+    while (isFree(to) || isWeekend(to)) to = addDays(to, 1);
+    if (to <= o.do) dates.add(to);
+  }
+  return { dates: [...dates].sort(), off };
+}
+const sameVisit = v => fold([v.oseba, v.ulica, v.hisna, v.kraj, v.obisk].join("|"));
+// dnevi, na katere ta oseba istega obiska se nima
+function openDates(dates, model, orderId) {
+  const key = sameVisit(model), known = !!(model.oseba || hasAddr(model));
+  const taken = new Set(visits.filter(v => (orderId && v.nalog === orderId) || (known && sameVisit(v) === key)).map(v => v.datum));
+  return dates.filter(day => !taken.has(day));
+}
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+function addVisits(dates, model, orderId) {
+  const fields = Object.fromEntries(FIELDS.filter(f => model[f] != null).map(f => [f, model[f]]));
+  for (const datum of dates) visits.push({ id: newId(), opravljeno: false, ...fields, datum, nalog: orderId });
+}
+function patternText(o) {
+  if (o.dnevi) return [...o.dnevi].sort((a, b) => (a + 6) % 7 - (b + 6) % 7).map(d => SHORT_DAYS[d]).join(", ");
+  return { 1: "vsak dan", 2: "vsak drugi dan" }[o.razmik] || "na " + o.razmik + " dni";
+}
+const newText = (dates, last) => dates.length ? "Novih obiskov: " + dates.length + ", " + last + " " + shortDate(dates[dates.length - 1]) : "Do tega datuma ni novih obiskov.";
+function datesText(dates, off, o) {
+  return newText(dates, "zadnji") + (off && o.prosti !== "vseeno" ? (o.prosti === "naprej" ? " Prestavljenih" : " Izpuščenih") + " zaradi " + (o.dnevi ? "praznikov: " : "vikendov in praznikov: ") + off + "." : "");
+}
+
+function ordersHtml() {
+  const today = iso(new Date());
+  const rows = orders.map(o => ({ o, v: orderVisits(o).pop(), left: daysBetween(today, o.do) }))
+    .filter(x => x.v && !x.o.koncan && x.left <= WARN_DAYS && x.left >= -OLD_DAYS).sort((a, b) => a.left - b.left);
+  if (!rows.length) return "";
+  return '<section class="orders"><h2>Nalogi pred iztekom</h2>' + rows.map(({ o, v, left }) =>
+    "<div><p>" + whoHtml(v) + (v.obisk ? ", " + esc(v.obisk) : "") + '</p><p class="meta">' +
+    (left < 0 ? "Nalog je potekel " + shortDate(o.do) : left === 0 ? "Nalog poteče danes" : left === 1 ? "Nalog poteče jutri" : "Nalog poteče " + shortDate(o.do) + ", še " + dayCount(left)) +
+    '</p><button data-extend="' + esc(o.id) + '" aria-label="Podaljšaj nalog: ' + esc(nameOf(v)) + '">Podaljšaj</button>' +
+    '<button data-finish="' + esc(o.id) + '" aria-label="Zaključi nalog: ' + esc(nameOf(v)) + '">Ne bo podaljšan</button></div>').join("") + "</section>";
+}
 
 function dayCell(key, list) {
   const sh = shifts[key], hol = holidayOn(key);
@@ -775,7 +897,7 @@ function render() {
   if (locked) return;
   const stats = page === "statistika";
   $("main").innerHTML = (unreadable.size ? '<p class="alert" role="alert">Dela shranjenih podatkov ni mogoče prebrati. Nič ni izbrisano. Ne briši aplikacije, v nastavitvah shrani varnostno kopijo in jo pošlji Tobiju.</p>' : "") +
-    (query.trim() ? searchHtml() : stats ? statsHtml() : calendarHtml() + dayHtml());
+    (query.trim() ? searchHtml() : stats ? statsHtml() : ordersHtml() + calendarHtml() + dayHtml());
   $("add").hidden = stats;
   for (const b of $("tabs").children) b.setAttribute("aria-current", b.dataset.page === page ? "page" : "false");
 }
@@ -887,6 +1009,55 @@ function formData() {
   data.kraj = $("kraj").value === OTHER_TOWN ? $("krajDrug").value.trim() : $("kraj").value;
   return data;
 }
+// ponavljanje v obrazcu
+$("dneviTedna").innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => '<label><input type="checkbox" value="' + d + '" aria-label="' + WEEKDAYS[d] + '">' + SHORT_DAYS[d] + "</label>").join("");
+const dayBoxes = [...$("dneviTedna").querySelectorAll("input")];
+const REPEAT_FIELDS = ["ponovi", "razmik", "veljaDo", "prosti"];
+const getRepeat = () => ({ values: REPEAT_FIELDS.map(f => $(f).value), days: dayBoxes.map(b => b.checked), also: $("tudiNaslednji").checked });
+function setRepeat({ values, days, also } = { values: ["", "", "", "izpusti"], days: [], also: false }) {
+  REPEAT_FIELDS.forEach((f, i) => { $(f).value = values[i]; });
+  dayBoxes.forEach((b, i) => { b.checked = !!days[i]; });
+  $("tudiNaslednji").checked = also;
+  showRepeat();
+}
+// nalog, kot je vpisan v obrazcu, ali null, dokler ni popoln
+function formOrder() {
+  const how = $("ponovi").value, od = $("datum").value || sel, until = $("veljaDo").value;
+  const o = { od, do: until, prosti: $("prosti").value };
+  if (how === "dnevi") o.dnevi = dayBoxes.filter(b => b.checked).map(b => Number(b.value));
+  else o.razmik = Number(how === "n" ? $("razmik").value : how);
+  const ready = until > od && daysBetween(od, until) <= MAX_DAYS && (o.dnevi ? o.dnevi.length : Number.isInteger(o.razmik) && o.razmik >= 1);
+  return ready ? o : null;
+}
+function showRepeat() {
+  const how = $("ponovi").value, weekly = how === "dnevi", od = $("datum").value || sel;
+  $("ponoviPolja").hidden = !how;
+  $("dneviTedna").hidden = !weekly;
+  $("dneviTedna").disabled = !weekly;
+  $("razmikPolje").hidden = how !== "n";
+  $("razmik").disabled = how !== "n";
+  $("razmik").required = how === "n";
+  $("veljaDo").disabled = !how;
+  $("veljaDo").required = !!how;
+  $("veljaDo").min = addDays(od, 1);
+  $("veljaDo").max = addDays(od, MAX_DAYS);
+  dayBoxes[0].setCustomValidity(weekly && !dayBoxes.some(b => b.checked) ? "Izberi vsaj en dan v tednu." : "");
+  $("prostiIme").textContent = weekly ? "Če pade na praznik" : "Če pade na vikend ali praznik";
+  if (!how) return;
+  const o = formOrder();
+  if (!o) { $("ponoviOpis").textContent = "Prvi obisk bo " + shortDate(od) + " Izberi, do kdaj velja nalog."; return; }
+  const { dates, off } = orderDates(o);
+  $("ponoviOpis").textContent = "Prvi obisk bo " + shortDate(od) + " " + datesText(openDates(dates, formData()), off, o);
+}
+$("ponavljanje").addEventListener("input", e => {
+  if (e.target.id === "ponovi" && e.target.value === "dnevi" && !dayBoxes.some(b => b.checked))
+    for (const b of dayBoxes) b.checked = Number(b.value) === parse($("datum").value || sel).getDay();
+  showRepeat();
+});
+$("datum").addEventListener("input", () => showRepeat());
+
+const laterVisits = v => visits.filter(x => x.nalog === v.nalog && x.datum > v.datum && !x.opravljeno);
+
 function openForm(id) {
   editingId = id || null;
   const v = visits.find(x => x.id === id);
@@ -903,6 +1074,14 @@ function openForm(id) {
   $("diagnozaPolje").hidden = !(v && v.diagnoza);
   $("uraPolje").hidden = !(v && v.ura);
   $("del").hidden = !v;
+  const order = orderOf(v), later = order ? laterVisits(v) : [];
+  setRepeat();
+  $("ponavljanje").hidden = !!order;
+  $("nalogOpis").hidden = !order;
+  $("nalogOpis").textContent = order ? "Ponavlja se: " + patternText(order) + ". Nalog velja do " + longDate(order.do) + "." : "";
+  $("tudiPolje").hidden = !later.length;
+  $("delAll").hidden = !later.length;
+  $("delAll").textContent = "Izbriši ta in naslednje (" + (later.length + 1) + ")";
   $("bg").classList.add("open");
   $("form").scrollTop = 0;
 }
@@ -925,10 +1104,21 @@ $("form").addEventListener("submit", e => {
   data.datum = data.datum || (v ? v.datum : sel);
   if (v) {
     if (v.datum !== data.datum) delete v.vrstniRed;
-    for (const f of FIELDS) if (data[f] !== loaded[f]) v[f] = data[f];
+    const changed = FIELDS.filter(f => data[f] !== loaded[f]);
+    const later = $("tudiNaslednji").checked && orderOf(v) ? laterVisits(v) : [];
+    for (const f of changed) v[f] = data[f];
+    for (const x of later) for (const f of changed) if (f !== "datum") x[f] = data[f];
   }
-  else visits.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), opravljeno: false, ...data });
+  const saved = v || { id: newId(), opravljeno: false, ...data };
+  if (!v) visits.push(saved);
+  const order = $("ponovi").value && !orderOf(v) && formOrder();
+  if (order) {
+    order.id = newId();
+    saved.nalog = order.id;
+    addVisits(openDates(orderDates(order).dates, saved), saved, order.id);
+  }
   if (!write(K_VISITS, visits)) return;
+  if (order) { orders.push(order); write(K_ORDERS, orders); }
   closeForm();
   query = ""; $("iskanje").value = "";
   setDay(data.datum); render();
@@ -938,6 +1128,59 @@ $("del").onclick = () => {
   visits = visits.filter(x => x.id !== editingId);
   write(K_VISITS, visits); closeForm(); render();
 };
+
+$("delAll").onclick = () => {
+  const v = visits.find(x => x.id === editingId), gone = new Set([v, ...laterVisits(v)]);
+  if (!confirm("Res izbrišem ta obisk in vse naslednje neopravljene iz tega naloga (skupaj " + gone.size + ")? Opravljeni ostanejo.")) return;
+  visits = visits.filter(x => !gone.has(x));
+  if (write(K_VISITS, visits)) {
+    const o = orderOf(v);
+    if (o) { o.koncan = true; write(K_ORDERS, orders); }
+  }
+  closeForm(); render();
+};
+
+// podaljsanje naloga
+let extending = null;
+function extension() {
+  const until = $("novDo").value;
+  if (!extending || !(until > extending.do) || daysBetween(extending.do, until) > MAX_DAYS) return null;
+  const { dates } = orderDates({ ...extending, do: until });
+  return openDates(dates.filter(day => day > extending.do), orderVisits(extending).pop(), extending.id);
+}
+function showExtension() {
+  const dates = extension();
+  $("extendInfo").textContent = !dates ? "Izberi datum po " + longDate(extending.do) + "." : newText(dates, "od " + (dates[0] ? shortDate(dates[0]) : "") + " do");
+}
+function openExtend(id) {
+  extending = orders.find(o => o.id === id);
+  const v = orderVisits(extending).pop();
+  $("extendWho").textContent = [nameOf(v), v.obisk, patternText(extending)].filter(Boolean).join(", ") + ". Zdaj velja do " + longDate(extending.do) + ".";
+  $("novDo").value = "";
+  $("novDo").min = addDays(extending.do, 1);
+  $("novDo").max = addDays(extending.do, MAX_DAYS);
+  showExtension();
+  $("bg3").classList.add("open");
+}
+function closeExtend() {
+  $("bg3").classList.remove("open");
+  extending = null;
+  $("extendWho").textContent = $("extendInfo").textContent = $("novDo").value = "";
+}
+$("novDo").addEventListener("input", showExtension);
+$("cancel3").onclick = closeExtend;
+$("bg3").addEventListener("click", e => { if (e.target === $("bg3")) closeExtend(); });
+$("extend").addEventListener("submit", e => {
+  e.preventDefault();
+  const dates = extension(), until = $("novDo").value, id = extending && extending.id;
+  if (!dates) return;
+  addVisits(dates, orderVisits(extending).pop(), id);
+  if (write(K_VISITS, visits)) {
+    Object.assign(orders.find(o => o.id === id), { do: until, koncan: false });
+    write(K_ORDERS, orders);
+  }
+  closeExtend(); render();
+});
 
 $("iskanje").addEventListener("input", e => { query = e.target.value; render(); window.scrollTo(0, 0); });
 
@@ -949,6 +1192,11 @@ $("main").addEventListener("click", e => {
     const n = Number(el.dataset.cal), d = parse(view);
     view = calOpen ? iso(new Date(d.getFullYear(), d.getMonth() + n, 1)) : addDays(view, 7 * n);
     render(); return;
+  }
+  if ((el = t.closest("[data-extend]"))) { openExtend(el.dataset.extend); return; }
+  if ((el = t.closest("[data-finish]"))) {
+    orders.find(o => o.id === el.dataset.finish).koncan = true;
+    write(K_ORDERS, orders); render(); return;
   }
   if (t.closest(".calhandle")) { setCalendar(!calOpen); return; }
   if ((el = t.closest("[data-period]"))) { period = el.dataset.period; render(); return; }
@@ -1092,7 +1340,7 @@ $("navapp").onchange = e => { settings.nav = e.target.value; write(K_SET, settin
 $("velikost").onchange = e => { settings.big = e.target.value === "big"; write(K_SET, settings); applySettings(); };
 
 $("export").onclick = () => {
-  const blob = new Blob([JSON.stringify({ visits, shifts, sorts, ...(unreadable.size && { neprebrano: Object.fromEntries([...unreadable].map(k => [k, localStorage.getItem(k)])) }) }, null, 2)], { type: "application/json" });
+  const blob = new Blob([JSON.stringify({ visits, orders, shifts, sorts, ...(unreadable.size && { neprebrano: Object.fromEntries([...unreadable].map(k => [k, localStorage.getItem(k)])) }) }, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob); a.download = "obiski-" + iso(new Date()) + ".json";
   document.body.appendChild(a); a.click(); a.remove();
@@ -1107,8 +1355,8 @@ $("import").onclick = () => {
       const vs = Array.isArray(data) ? data : data.visits;       // starejsa kopija je bila samo seznam
       if (!Array.isArray(vs)) throw 0;
       if (!confirm("Zamenjam trenutne obiske (" + visits.length + ") s kopijo (" + vs.length + ")?")) return;
-      visits = vs; shifts = (!Array.isArray(data) && data.shifts) || {}; sorts = data.sorts || {};
-      if (write(K_VISITS, visits) && write(K_SHIFTS, shifts)) write(K_SORTS, sorts);
+      visits = vs; shifts = (!Array.isArray(data) && data.shifts) || {}; sorts = data.sorts || {}; orders = Array.isArray(data.orders) ? data.orders : [];
+      if (write(K_VISITS, visits) && write(K_ORDERS, orders) && write(K_SHIFTS, shifts)) write(K_SORTS, sorts);
       render();
     } catch (e) { alert("Datoteka ni veljavna kopija."); }
   };
@@ -1422,8 +1670,9 @@ async function lockNow() {
   if (drag) pressEnd(false);
   const top = scrollY, draft = $("bg").classList.contains("open") && takeDraft();
   locked = true;
-  closeForm(); closeOffers(); $("bg2").classList.remove("open");
+  closeForm(); closeExtend(); closeOffers(); $("bg2").classList.remove("open");
   for (const f of [...FIELDS, "krajDrug", "iskanje"]) $(f).value = "";
+  setRepeat();
   for (const id of ["main", "obisk", "kraj", "zdravniki"]) $(id).replaceChildren();
   await runFlow(unlockFlow);
   locked = false;
@@ -1433,13 +1682,14 @@ async function lockNow() {
 }
 // nedokoncan vnos ostane v pomnilniku, dokler se aplikacija ne odklene
 function takeDraft() {
-  return { id: editingId, loaded, filled, values: [...FIELDS, "krajDrug"].map(f => [f, $(f).value]) };
+  return { id: editingId, loaded, filled, repeat: getRepeat(), values: [...FIELDS, "krajDrug"].map(f => [f, $(f).value]) };
 }
 function restoreDraft(draft) {
   openForm(draft.id);
   for (const [f, value] of draft.values) $(f).value = value;
   $("krajDrug").hidden = $("kraj").value !== OTHER_TOWN;
   ({ loaded, filled } = draft);
+  setRepeat(draft.repeat);
 }
 
 let awaySince = 0;
